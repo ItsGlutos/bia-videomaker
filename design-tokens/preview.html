@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design Tokens — Bia Videomaker</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-fg);
+        font-family: var(--font-sans);
+        font-size: var(--text-base);
+        line-height: var(--leading-normal);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      ::selection {
+        background: var(--color-selection-bg);
+        color: var(--color-selection-fg);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--color-ring);
+        outline-offset: 3px;
+        border-radius: var(--radius-xs);
+      }
+
+      a {
+        color: var(--color-secondary);
+        text-underline-offset: 0.18em;
+        text-decoration-thickness: 1px;
+      }
+
+      a:hover {
+        color: var(--color-secondary-hover);
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--gutter);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-6);
+        padding-block: var(--space-6);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        letter-spacing: var(--tracking-tight);
+        line-height: var(--leading-none);
+      }
+
+      .brand em {
+        color: var(--color-secondary);
+        font-style: normal;
+      }
+
+      .theme-toggle {
+        appearance: none;
+        border: 1px solid var(--color-border-strong);
+        background: transparent;
+        color: var(--color-fg);
+        font: inherit;
+        font-size: var(--text-sm);
+        font-weight: var(--weight-medium);
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        transition: border-color var(--duration-fast) var(--ease-standard),
+          color var(--duration-fast) var(--ease-standard),
+          background-color var(--duration-fast) var(--ease-standard);
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--color-secondary);
+        color: var(--color-secondary);
+      }
+
+      main {
+        padding-block: var(--space-16) var(--space-24);
+      }
+
+      .intro {
+        max-width: var(--measure);
+      }
+
+      .intro h1 {
+        font-family: var(--font-display);
+        font-size: var(--text-display);
+        font-weight: var(--weight-semibold);
+        letter-spacing: var(--tracking-tighter);
+        line-height: var(--leading-tight);
+        margin: 0 0 var(--space-6);
+        text-wrap: balance;
+        max-width: 14ch;
+      }
+
+      .intro p {
+        font-size: var(--text-lg);
+        color: var(--color-fg-muted);
+        margin: 0;
+        max-width: 52ch;
+      }
+
+      section {
+        padding-top: var(--space-12);
+        padding-bottom: var(--space-12);
+        border-top: 1px solid var(--color-border);
+        margin-top: var(--space-12);
+      }
+
+      section h2 {
+        font-family: var(--font-display);
+        font-size: var(--text-3xl);
+        font-weight: var(--weight-semibold);
+        letter-spacing: var(--tracking-tight);
+        line-height: var(--leading-snug);
+        margin: 0 0 var(--space-2);
+        text-wrap: balance;
+      }
+
+      section > p {
+        color: var(--color-fg-muted);
+        max-width: 62ch;
+        margin: 0 0 var(--space-8);
+      }
+
+      .ramp + .ramp {
+        margin-top: var(--space-8);
+      }
+
+      .ramp-name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-2) var(--space-3);
+        margin-bottom: var(--space-3);
+      }
+
+      .ramp-name strong {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-semibold);
+      }
+
+      .ramp-name span {
+        font-size: var(--text-xs);
+        color: var(--color-fg-muted);
+      }
+
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(11, minmax(0, 1fr));
+        gap: var(--space-1);
+      }
+
+      .swatches--umber {
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+      }
+
+      .swatch {
+        min-width: 0;
+      }
+
+      .swatch-chip {
+        height: clamp(2.75rem, 7vw, 4.5rem);
+        border-radius: var(--radius-sm);
+        border: 1px solid rgb(25 18 16 / 0.06);
+      }
+
+      .swatch b {
+        display: block;
+        margin-top: var(--space-2);
+        font-size: var(--text-2xs);
+        font-weight: var(--weight-semibold);
+        line-height: 1.2;
+      }
+
+      .swatch small {
+        display: block;
+        color: var(--color-fg-muted);
+        font-size: 0.625rem;
+        letter-spacing: 0.01em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pairs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: var(--space-4);
+      }
+
+      .pair {
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        min-height: 11rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--space-6);
+      }
+
+      .pair-label {
+        font-size: var(--text-xs);
+        letter-spacing: var(--tracking-wide);
+        text-transform: uppercase;
+      }
+
+      .pair p {
+        margin: 0;
+        line-height: var(--leading-normal);
+      }
+
+      .pair strong {
+        display: block;
+        font-family: var(--font-display);
+        font-size: var(--text-2xl);
+        font-weight: var(--weight-semibold);
+        letter-spacing: var(--tracking-tight);
+      }
+
+      .ratio {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        align-self: flex-start;
+        font-size: var(--text-xs);
+        font-weight: var(--weight-semibold);
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-full);
+        border: 1px solid currentColor;
+        opacity: 0.85;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .surface-pair {
+        background: var(--color-surface);
+        color: var(--color-fg);
+        border: 1px solid var(--color-border);
+      }
+
+      .bg-pair {
+        background: var(--color-bg);
+        color: var(--color-fg);
+        border: 1px solid var(--color-border);
+      }
+
+      .primary-pair {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+      }
+
+      .secondary-pair {
+        background: var(--color-secondary-fill);
+        color: var(--color-on-secondary);
+      }
+
+      .feedback-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-4);
+        border-radius: var(--radius-full);
+        font-size: var(--text-sm);
+        font-weight: var(--weight-medium);
+      }
+
+      .chip::before {
+        content: "";
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: var(--radius-full);
+        background: currentColor;
+      }
+
+      .chip-success {
+        background: var(--color-success-soft);
+        color: var(--color-success);
+      }
+
+      .chip-danger {
+        background: var(--color-danger-soft);
+        color: var(--color-danger);
+      }
+
+      .chip-warning {
+        background: var(--color-primary-soft);
+        color: var(--color-warning);
+      }
+
+      .specimen {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: var(--space-10);
+        align-items: start;
+      }
+
+      .type-sample .display {
+        font-family: var(--font-display);
+        font-size: var(--text-display);
+        font-weight: var(--weight-semibold);
+        letter-spacing: var(--tracking-tighter);
+        line-height: var(--leading-tight);
+        margin: 0 0 var(--space-6);
+      }
+
+      .type-sample h3 {
+        font-family: var(--font-display);
+        font-size: var(--text-3xl);
+        font-weight: var(--weight-semibold);
+        letter-spacing: var(--tracking-tight);
+        line-height: var(--leading-snug);
+        margin: 0 0 var(--space-4);
+      }
+
+      .type-sample p {
+        max-width: var(--measure);
+        margin: 0 0 var(--space-4);
+      }
+
+      .type-sample .muted {
+        color: var(--color-fg-muted);
+      }
+
+      .type-sample .caption {
+        font-size: var(--text-sm);
+        color: var(--color-fg-subtle);
+      }
+
+      .scales {
+        display: grid;
+        gap: var(--space-5);
+      }
+
+      .scale-group h4 {
+        font-size: var(--text-sm);
+        font-weight: var(--weight-semibold);
+        margin: 0 0 var(--space-3);
+      }
+
+      .space-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font-size: var(--text-xs);
+        color: var(--color-fg-muted);
+        font-variant-numeric: tabular-nums;
+        margin-bottom: var(--space-2);
+      }
+
+      .space-bar i {
+        display: block;
+        height: 0.625rem;
+        border-radius: var(--radius-xs);
+        background: var(--color-secondary);
+        opacity: 0.75;
+      }
+
+      .radii {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+      }
+
+      .radii span {
+        display: grid;
+        place-items: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        background: var(--color-primary-soft);
+        border: 1px solid var(--color-border);
+        font-size: var(--text-2xs);
+        color: var(--color-fg-muted);
+      }
+
+      .motion-sample {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-3);
+      }
+
+      .motion-sample button {
+        appearance: none;
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-surface);
+        color: var(--color-fg);
+        font: inherit;
+        font-size: var(--text-sm);
+        padding: var(--space-3) var(--space-5);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--duration-base) var(--ease-out),
+          box-shadow var(--duration-base) var(--ease-out),
+          border-color var(--duration-fast) var(--ease-standard);
+      }
+
+      .motion-sample button:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--color-secondary);
+      }
+
+      footer {
+        border-top: 1px solid var(--color-border);
+        padding-block: var(--space-8);
+        color: var(--color-fg-muted);
+        font-size: var(--text-sm);
+      }
+
+      footer p {
+        max-width: 62ch;
+        margin: 0;
+      }
+
+      @media (max-width: 900px) {
+        .specimen {
+          grid-template-columns: 1fr;
+        }
+
+        .swatches {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          row-gap: var(--space-3);
+        }
+      }
+
+      @media (max-width: 560px) {
+        .swatches {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        section {
+          margin-top: var(--space-8);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <div class="brand">Bia <em>Videomaker</em></div>
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        Alternar tema
+      </button>
+    </header>
+
+    <main class="wrap">
+      <div class="intro">
+        <h1>Ouro e vinho, na mesma temperatura.</h1>
+        <p>
+          A fundação visual da Bia Videomaker: amarelo como cor principal,
+          marsala como secundária, neutros umber tirados das duas. Escalas,
+          pares semânticos e contraste verificados para os dois temas.
+        </p>
+      </div>
+
+      <section>
+        <h2>As escalas</h2>
+        <p>
+          Cada família segue a mesma gramática de 50 a 950. O umber chega a
+          1000 para o fundo mais escuro. Nenhum passo foi escolhido isolado:
+          a escala inteira foi construída na mesma temperatura.
+        </p>
+
+        <div class="ramp">
+          <div class="ramp-name">
+            <strong>Gold</strong>
+            <span>principal · matiz ≈ 48° · luz e ação</span>
+          </div>
+          <div class="swatches">
+            <div class="swatch"><div class="swatch-chip" style="background:#fef8e3"></div><b>50</b><small>fef8e3</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#fcedb9"></div><b>100</b><small>fcedb9</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#f9df85"></div><b>200</b><small>f9df85</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#f5cf4e"></div><b>300</b><small>f5cf4e</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#f1c224"></div><b>400</b><small>f1c224</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#e8b008"></div><b>500</b><small>e8b008</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#c89205"></div><b>600</b><small>c89205</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#a27305"></div><b>700</b><small>a27305</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#7a5604"></div><b>800</b><small>7a5604</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#563c02"></div><b>900</b><small>563c02</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#332301"></div><b>950</b><small>332301</small></div>
+          </div>
+        </div>
+
+        <div class="ramp">
+          <div class="ramp-name">
+            <strong>Marsala</strong>
+            <span>secundária · matiz ≈ 352° · voz e peso</span>
+          </div>
+          <div class="swatches">
+            <div class="swatch"><div class="swatch-chip" style="background:#fbf0f1"></div><b>50</b><small>fbf0f1</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#f6dbdf"></div><b>100</b><small>f6dbdf</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#ecb7bf"></div><b>200</b><small>ecb7bf</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#dc8a97"></div><b>300</b><small>dc8a97</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#c55a6c"></div><b>400</b><small>c55a6c</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#a6374c"></div><b>500</b><small>a6374c</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#832b3d"></div><b>600</b><small>832b3d</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#6b2333"></div><b>700</b><small>6b2333</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#521a28"></div><b>800</b><small>521a28</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#3d131e"></div><b>900</b><small>3d131e</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#260b12"></div><b>950</b><small>260b12</small></div>
+          </div>
+        </div>
+
+        <div class="ramp">
+          <div class="ramp-name">
+            <strong>Umber</strong>
+            <span>neutros quentes · nenhum cinza puro</span>
+          </div>
+          <div class="swatches swatches--umber">
+            <div class="swatch"><div class="swatch-chip" style="background:#fffdf8"></div><b>0</b><small>fffdf8</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#fbf6ec"></div><b>50</b><small>fbf6ec</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#f4ebdd"></div><b>100</b><small>f4ebdd</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#e7d9c6"></div><b>200</b><small>e7d9c6</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#d4c1a9"></div><b>300</b><small>d4c1a9</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#b5a08a"></div><b>400</b><small>b5a08a</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#94806c"></div><b>500</b><small>94806c</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#756252"></div><b>600</b><small>756252</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#5a4a3d"></div><b>700</b><small>5a4a3d</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#40342b"></div><b>800</b><small>40342b</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#2a211b"></div><b>900</b><small>2a211b</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#191210"></div><b>950</b><small>191210</small></div>
+            <div class="swatch"><div class="swatch-chip" style="background:#120d0b"></div><b>1000</b><small>120d0b</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Os pares</h2>
+        <p>
+          Componentes usam os nomes semânticos, nunca a escala crua. Todo par
+          abaixo passa em AAA nos dois temas; a tabela com as razões exatas
+          está no README.
+        </p>
+
+        <div class="pairs">
+          <article class="pair bg-pair">
+            <span class="pair-label">Fundo / texto</span>
+            <p><strong>Leitura confortável</strong>Texto de apoio em um umber mais suave, sem cinza de sistema.</p>
+            <span class="ratio">AAA</span>
+          </article>
+
+          <article class="pair primary-pair">
+            <span class="pair-label">Principal / sobre</span>
+            <p><strong>Ação</strong>Texto escuro sobre ouro. Branco aqui seria ilegível.</p>
+            <span class="ratio">AAA</span>
+          </article>
+
+          <article class="pair secondary-pair">
+            <span class="pair-label">Secundária / sobre</span>
+            <p><strong>Presença</strong>Marsala preenchido com texto claro para blocos e botões.</p>
+            <span class="ratio">AAA</span>
+          </article>
+
+          <article class="pair surface-pair">
+            <span class="pair-label">Superfície / borda</span>
+            <p><strong>Cartões</strong>Superfície elevada, borda umber e sombra com deslocamento.</p>
+            <span class="ratio">AAA</span>
+          </article>
+        </div>
+
+        <div class="feedback-row">
+          <span class="chip chip-success">Mensagem enviada</span>
+          <span class="chip chip-warning">Atenção</span>
+          <span class="chip chip-danger">Não foi possível enviar</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tipografia e medida</h2>
+        <p>
+          A escala é fluida nos tamanhos de display e título. As famílias
+          ainda são provisórias; o ritmo vertical e a medida já são os do
+          sistema.
+        </p>
+
+        <div class="specimen">
+          <div class="type-sample">
+            <p class="display">O trabalho abre a página.</p>
+            <h3>Um casamento não se resume ao dia.</h3>
+            <p>
+              O vídeo guarda o antes: o ensaio, a expectativa, a casa vazia.
+              A interface existe para não atrapalhar esse olhar — tipografia
+              calma, contraste alto e espaço para o quadro respirar.
+            </p>
+            <p class="muted">
+              Texto secundário em um umber mais suave mantém a leitura acima
+              de 4.5:1 sem escorregar para o cinza frio.
+            </p>
+          </div>
+
+          <div class="scales">
+            <div class="scale-group">
+              <h4>Espaço</h4>
+              <div class="space-bar"><i style="width:0.25rem"></i>space-1 · 4</div>
+              <div class="space-bar"><i style="width:0.5rem"></i>space-2 · 8</div>
+              <div class="space-bar"><i style="width:1rem"></i>space-4 · 16</div>
+              <div class="space-bar"><i style="width:1.5rem"></i>space-6 · 24</div>
+              <div class="space-bar"><i style="width:2rem"></i>space-8 · 32</div>
+              <div class="space-bar"><i style="width:3rem"></i>space-12 · 48</div>
+              <div class="space-bar"><i style="width:4rem"></i>space-16 · 64</div>
+            </div>
+
+            <div class="scale-group">
+              <h4>Raio</h4>
+              <div class="radii">
+                <span style="border-radius:var(--radius-xs)">xs</span>
+                <span style="border-radius:var(--radius-sm)">sm</span>
+                <span style="border-radius:var(--radius-md)">md</span>
+                <span style="border-radius:var(--radius-lg)">lg</span>
+                <span style="border-radius:var(--radius-xl)">xl</span>
+              </div>
+            </div>
+
+            <div class="scale-group">
+              <h4>Movimento</h4>
+              <div class="motion-sample">
+                <button type="button">Passar o mouse</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <p>
+        Tokens v0.1. Em aberto: par tipográfico definitivo, stack, marca
+        gráfica e o mundo visual da página. Amarelo principal, marsala
+        secundária — decidido pelo cliente.
+      </p>
+    </footer>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const button = document.querySelector("[data-theme-toggle]");
+        const forced = new URLSearchParams(location.search).get("theme");
+        if (forced === "light" || forced === "dark") {
+          root.setAttribute("data-theme", forced);
+        }
+        const stored = localStorage.getItem("bia-theme");
+        if (stored && !forced) root.setAttribute("data-theme", stored);
+
+        button.addEventListener("click", () => {
+          const current =
+            root.getAttribute("data-theme") ||
+            (window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light");
+          const next = current === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("bia-theme", next);
+        });
+      })();
+    </script>
+  </body>
+</html>

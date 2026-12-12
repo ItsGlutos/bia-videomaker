@@ -1,0 +1,25 @@
+/* Fontes auto-hospedadas (subset latin). Familjen e Spline são variáveis:
+   um arquivo cobre toda a faixa de peso. */
+@font-face {
+  font-family: "Anton";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./anton-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Familjen Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./familjen-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Spline Sans Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("./spline-400-normal.woff2") format("woff2");
+}

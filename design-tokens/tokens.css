@@ -1,0 +1,319 @@
+/* ==========================================================================
+   Bia Videomaker — Design Tokens
+   Versão 0.1 — fundação de cor, tipografia, espaço, raio e movimento.
+   Amarelo é a cor principal; marsala é a secundária. O resto é derivado
+   dessas duas temperaturas, para que nada pareça colado por cima.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---------------------------------------------------------------------
+     1. Escalas de marca
+     Amarelo: matiz solar (≈48°), quente e levemente tostado — nunca limão.
+     Marsala: vinho terroso (≈352°), a sombra quente que equilibra o ouro.
+     Umber: neutros tirados das duas cores — nenhum cinza puro no sistema.
+     --------------------------------------------------------------------- */
+
+  --gold-50: #fef8e3;
+  --gold-100: #fcedb9;
+  --gold-200: #f9df85;
+  --gold-300: #f5cf4e;
+  --gold-400: #f1c224;
+  --gold-500: #e8b008;
+  --gold-600: #c89205;
+  --gold-700: #a27305;
+  --gold-800: #7a5604;
+  --gold-900: #563c02;
+  --gold-950: #332301;
+
+  --marsala-50: #fbf0f1;
+  --marsala-100: #f6dbdf;
+  --marsala-200: #ecb7bf;
+  --marsala-300: #dc8a97;
+  --marsala-400: #c55a6c;
+  --marsala-500: #a6374c;
+  --marsala-600: #832b3d;
+  --marsala-700: #6b2333;
+  --marsala-800: #521a28;
+  --marsala-900: #3d131e;
+  --marsala-950: #260b12;
+
+  --umber-0: #fffdf8;
+  --umber-50: #fbf6ec;
+  --umber-100: #f4ebdd;
+  --umber-200: #e7d9c6;
+  --umber-300: #d4c1a9;
+  --umber-400: #b5a08a;
+  --umber-500: #94806c;
+  --umber-600: #756252;
+  --umber-700: #5a4a3d;
+  --umber-800: #40342b;
+  --umber-900: #2a211b;
+  --umber-950: #191210;
+  --umber-1000: #120d0b;
+
+  /* ---------------------------------------------------------------------
+     2. Tokens semânticos — tema claro (padrão)
+     Componentes consomem estes nomes, nunca as escalas cruas.
+     --------------------------------------------------------------------- */
+
+  --color-bg: var(--umber-50);
+  --color-bg-subtle: var(--umber-100);
+  --color-surface: var(--umber-0);
+  --color-surface-raised: #ffffff;
+
+  --color-fg: var(--umber-950);
+  --color-fg-muted: var(--umber-600); /* 5.38:1 sobre o fundo */
+  --color-fg-subtle: var(--umber-500); /* 3.50:1 — só texto grande ou apoio */
+  --color-fg-inverse: var(--umber-50);
+
+  --color-primary: var(--gold-500);
+  --color-primary-hover: var(--gold-600);
+  --color-primary-active: var(--gold-700);
+  --color-primary-soft: var(--gold-100);
+  --color-on-primary: var(--umber-950); /* nunca branco sobre amarelo */
+
+  --color-secondary: var(--marsala-700); /* texto e ícone sobre o fundo */
+  --color-secondary-hover: var(--marsala-800);
+  --color-secondary-fill: var(--marsala-600); /* botão/bloco preenchido */
+  --color-secondary-fill-hover: var(--marsala-700);
+  --color-secondary-soft: var(--marsala-50);
+  --color-on-secondary: var(--umber-0);
+
+  --color-border: var(--umber-200);
+  --color-border-strong: var(--umber-300);
+
+  --color-ring: var(--marsala-600);
+  --color-ring-offset: var(--color-bg);
+
+  --color-selection-bg: var(--gold-200);
+  --color-selection-fg: var(--umber-950);
+
+  --color-overlay: rgb(25 18 16 / 0.55);
+
+  /* Feedback — mesma temperatura, sem verde-grama nem vermelho-vivo */
+  --color-success: #3d6b4d;
+  --color-success-soft: #eaf1e7;
+  --color-danger: #a8322a;
+  --color-danger-soft: #fae8e4;
+  --color-warning: var(--gold-800);
+
+  /* ---------------------------------------------------------------------
+     3. Sombras — sempre com deslocamento e blur; cor tirada do umber
+     --------------------------------------------------------------------- */
+
+  --shadow-color: 25 18 16;
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-color) / 0.08),
+    0 1px 1px rgb(var(--shadow-color) / 0.05);
+  --shadow-md: 0 4px 14px -4px rgb(var(--shadow-color) / 0.16),
+    0 1px 3px rgb(var(--shadow-color) / 0.08);
+  --shadow-lg: 0 20px 50px -16px rgb(var(--shadow-color) / 0.3),
+    0 4px 12px -4px rgb(var(--shadow-color) / 0.12);
+
+  /* ---------------------------------------------------------------------
+     4. Tipografia
+     Famílias ainda em aberto: estes são stand-ins até o par ser aprovado.
+     Escala e ritmo já são os do sistema.
+     --------------------------------------------------------------------- */
+
+  --font-sans: "Avenir Next", "Segoe UI", ui-sans-serif, system-ui,
+    -apple-system, Roboto, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
+    Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas,
+    monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.625rem, 1.4rem + 1vw, 2rem);
+  --text-3xl: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  --text-4xl: clamp(2.5rem, 2rem + 2.5vw, 3.5rem);
+  --text-display: clamp(3.25rem, 2rem + 6vw, 6rem);
+
+  --leading-none: 1;
+  --leading-tight: 1.08;
+  --leading-snug: 1.25;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.7;
+
+  --tracking-tighter: -0.04em; /* piso absoluto */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.06em;
+  --tracking-widest: 0.14em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---------------------------------------------------------------------
+     5. Espaço — grade de 4px
+     --------------------------------------------------------------------- */
+
+  --space-0: 0;
+  --space-1: 0.25rem;  /*  4px */
+  --space-2: 0.5rem;   /*  8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+  --space-20: 5rem;    /* 80px */
+  --space-24: 6rem;    /* 96px */
+  --space-32: 8rem;    /* 128px */
+
+  /* ---------------------------------------------------------------------
+     6. Raio, movimento e layout
+     --------------------------------------------------------------------- */
+
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-full: 999px;
+
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 400ms;
+  --duration-reveal: 700ms;
+
+  --container-max: 76rem;
+  --container-narrow: 46rem;
+  --measure: 68ch;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-overlay: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}
+
+/* -------------------------------------------------------------------------
+   Tema escuro — o claro é o padrão; o escuro preserva o mesmo relacionamento.
+   Marsala clareia para continuar legível como texto; o amarelo sobe um passo.
+   ------------------------------------------------------------------------- */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: var(--umber-1000);
+  --color-bg-subtle: var(--umber-950);
+  --color-surface: var(--umber-900);
+  --color-surface-raised: var(--umber-800);
+
+  --color-fg: var(--umber-50);
+  --color-fg-muted: var(--umber-300); /* 11.03:1 sobre o fundo */
+  --color-fg-subtle: var(--umber-400); /* 7.68:1 */
+  --color-fg-inverse: var(--umber-1000);
+
+  --color-primary: var(--gold-400);
+  --color-primary-hover: var(--gold-300);
+  --color-primary-active: var(--gold-200);
+  --color-primary-soft: var(--gold-900);
+  --color-on-primary: var(--umber-1000);
+
+  --color-secondary: var(--marsala-300);
+  --color-secondary-hover: var(--marsala-200);
+  --color-secondary-fill: var(--marsala-600);
+  --color-secondary-fill-hover: var(--marsala-700);
+  --color-secondary-soft: var(--marsala-900);
+  --color-on-secondary: var(--umber-0);
+
+  --color-border: var(--umber-800);
+  --color-border-strong: var(--umber-700);
+
+  --color-ring: var(--gold-300);
+  --color-ring-offset: var(--color-bg);
+
+  --color-selection-bg: var(--marsala-700);
+  --color-selection-fg: var(--umber-50);
+
+  --color-overlay: rgb(0 0 0 / 0.65);
+
+  --color-success: #8fbd9b;
+  --color-success-soft: #1f3327;
+  --color-danger: #e08a80;
+  --color-danger-soft: #3a1a16;
+  --color-warning: var(--gold-300);
+
+  --shadow-color: 0 0 0;
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-color) / 0.4),
+    0 1px 1px rgb(var(--shadow-color) / 0.3);
+  --shadow-md: 0 4px 14px -4px rgb(var(--shadow-color) / 0.55),
+    0 1px 3px rgb(var(--shadow-color) / 0.35);
+  --shadow-lg: 0 20px 50px -16px rgb(var(--shadow-color) / 0.7),
+    0 4px 12px -4px rgb(var(--shadow-color) / 0.45);
+}
+
+/* Escuro automático apenas quando o visitante não escolheu um tema. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --color-bg: var(--umber-1000);
+    --color-bg-subtle: var(--umber-950);
+    --color-surface: var(--umber-900);
+    --color-surface-raised: var(--umber-800);
+
+    --color-fg: var(--umber-50);
+    --color-fg-muted: var(--umber-300);
+    --color-fg-subtle: var(--umber-400);
+    --color-fg-inverse: var(--umber-1000);
+
+    --color-primary: var(--gold-400);
+    --color-primary-hover: var(--gold-300);
+    --color-primary-active: var(--gold-200);
+    --color-primary-soft: var(--gold-900);
+    --color-on-primary: var(--umber-1000);
+
+    --color-secondary: var(--marsala-300);
+    --color-secondary-hover: var(--marsala-200);
+    --color-secondary-fill: var(--marsala-600);
+    --color-secondary-fill-hover: var(--marsala-700);
+    --color-secondary-soft: var(--marsala-900);
+    --color-on-secondary: var(--umber-0);
+
+    --color-border: var(--umber-800);
+    --color-border-strong: var(--umber-700);
+
+    --color-ring: var(--gold-300);
+    --color-ring-offset: var(--color-bg);
+
+    --color-selection-bg: var(--marsala-700);
+    --color-selection-fg: var(--umber-50);
+
+    --color-overlay: rgb(0 0 0 / 0.65);
+
+    --color-success: #8fbd9b;
+    --color-success-soft: #1f3327;
+    --color-danger: #e08a80;
+    --color-danger-soft: #3a1a16;
+    --color-warning: var(--gold-300);
+
+    --shadow-color: 0 0 0;
+    --shadow-sm: 0 1px 2px rgb(var(--shadow-color) / 0.4),
+      0 1px 1px rgb(var(--shadow-color) / 0.3);
+    --shadow-md: 0 4px 14px -4px rgb(var(--shadow-color) / 0.55),
+      0 1px 3px rgb(var(--shadow-color) / 0.35);
+    --shadow-lg: 0 20px 50px -16px rgb(var(--shadow-color) / 0.7),
+      0 4px 12px -4px rgb(var(--shadow-color) / 0.45);
+  }
+}
