@@ -1,6 +1,11 @@
 import { useEffect } from "react";
-import { usePrefersReducedMotion, useScrollReveal } from "./lib/hooks";
+import {
+  useMediaQuery,
+  usePrefersReducedMotion,
+  useScrollReveal,
+} from "./lib/hooks";
 import { Masthead } from "./components/Masthead";
+import { MobileDock } from "./components/MobileDock";
 import { Opening } from "./components/Opening";
 import { Works } from "./components/Works";
 import { Process } from "./components/Process";
@@ -10,7 +15,8 @@ import { Contact } from "./components/Contact";
 
 export default function App() {
   const reduced = usePrefersReducedMotion();
-  useScrollReveal(!reduced);
+  const narrow = useMediaQuery("(max-width: 760px)");
+  useScrollReveal(!reduced, narrow);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -25,11 +31,22 @@ export default function App() {
         Ir para os trabalhos
       </a>
       <Masthead />
+      <MobileDock />
       <main>
         <Opening />
-        <About />
-        <PostProduction />
-        <Works />
+        {narrow ? (
+          <>
+            <Works />
+            <About />
+            <PostProduction />
+          </>
+        ) : (
+          <>
+            <About />
+            <PostProduction />
+            <Works />
+          </>
+        )}
         <Process />
         <Contact />
       </main>

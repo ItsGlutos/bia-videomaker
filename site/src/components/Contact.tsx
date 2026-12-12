@@ -44,14 +44,19 @@ export function Contact() {
               </span>
             </a>
           ) : (
-            <div className="wa-card wa-card-pending">
-              <span className="mono">WhatsApp</span>
-              <span className="wa-title">Número a confirmar</span>
-              <p className="wa-note">
-                O botão será ligado ao número da Bia assim que ele for
-                confirmado.
-              </p>
-            </div>
+            <a
+              className="wa-card wa-card-ig"
+              href={site.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Instagram da ${site.fullName}, ${site.instagram.handle} — abre em nova aba`}
+            >
+              <span className="mono">Instagram</span>
+              <span className="wa-title">Abrir o Instagram</span>
+              <span className="wa-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </a>
           )}
 
           <div className="contact-meta">

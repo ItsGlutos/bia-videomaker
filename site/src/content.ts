@@ -18,8 +18,8 @@ export const site = {
   },
 
   // TODO: colar o número do WhatsApp no formato internacional, só dígitos.
-  // Ex.: "5511999999999". Enquanto estiver vazio, a CTA leva à seção de contato
-  // e a página não inventa um número.
+  // Ex.: "5511999999999". Enquanto estiver vazio, a CTA principal abre o
+  // Instagram (ver contactHref) e a página não inventa um número.
   whatsappPhone: null as string | null,
   whatsappMessage:
     "Oi, Bia! Vi seu portfólio e quero conversar sobre um vídeo.",
@@ -39,6 +39,20 @@ export function whatsappHref() {
   if (!site.whatsappPhone) return "#contato";
   const text = encodeURIComponent(site.whatsappMessage);
   return `https://wa.me/${site.whatsappPhone}?text=${text}`;
+}
+
+/**
+ * Canal de contato principal. Enquanto o protótipo não tem número de WhatsApp,
+ * o Instagram (que já existe) ocupa o lugar da CTA em vez de um cartão vazio.
+ */
+export function contactHref() {
+  if (site.whatsappPhone) return whatsappHref();
+  return site.instagram.url;
+}
+
+export function contactLabel(short = false) {
+  if (site.whatsappPhone) return short ? "WhatsApp" : "Falar no WhatsApp";
+  return short ? "Instagram" : "Falar no Instagram";
 }
 
 export const nav = [

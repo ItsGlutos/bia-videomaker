@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useMediaQuery } from "../../lib/hooks";
 
 const ToolStage = lazy(() => import("./ToolStage"));
 
@@ -59,19 +60,23 @@ class ToolBoundary extends Component<{ children: ReactNode }, BoundaryState> {
 
 export function ToolSlot() {
   const ref = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(false);
+  const narrow = useMediaQuery("(max-width: 900px)");
+  const coarse = useMediaQuery("(pointer: coarse)");
+  const manual = narrow || coarse;
+  const [requested, setRequested] = useState(false);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (manual || !el) return;
     if (typeof IntersectionObserver === "undefined") {
-      setActive(true);
+      setNear(true);
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          setActive(true);
+          setNear(true);
           io.disconnect();
         }
       },
@@ -79,11 +84,13 @@ export function ToolSlot() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [manual]);
+
+  const show = requested || (!manual && near);
 
   return (
     <div className="tool-slot" ref={ref}>
-      {active ? (
+      {show ? (
         <ToolBoundary>
           <Suspense fallback={<ToolFallback />}>
             <ToolStage />
@@ -92,6 +99,16 @@ export function ToolSlot() {
       ) : (
         <ToolFallback />
       )}
+      {manual && !show ? (
+        <button
+          type="button"
+          className="tool-reveal"
+          onClick={() => setRequested(true)}
+        >
+          Ver em 3D
+          <span aria-hidden="true">↗</span>
+        </button>
+      ) : null}
     </div>
   );
 }

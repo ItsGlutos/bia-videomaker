@@ -8,33 +8,61 @@ import {
 /** Ordem, enquadramento e descrição de cada Polaroid. */
 const PORTRAITS = [
   {
-    file: "bia-01.jpg",
+    base: "bia-01",
+    width: 900,
+    height: 1600,
     focus: "50% 6%",
     description:
       "Bianca sorrindo, de camisa azul-clara, com presilhas de flor no cabelo cacheado",
   },
   {
-    file: "bia-02.jpg",
+    base: "bia-02",
+    width: 900,
+    height: 1600,
     focus: "50% 20%",
     description:
       "Bianca de top preto, com a mão perto do sorriso e unhas vermelhas, em fundo verde-escuro",
   },
   {
-    file: "bia-03.jpg",
+    base: "bia-03",
+    width: 1500,
+    height: 2000,
     focus: "50% 32%",
     description:
       "Bianca em uma selfie de braço estendido, de top preto e cabelo cacheado comprido",
   },
 ] as const;
 
+/* Só as variantes geradas por scripts/make-photo-variants.py entram no bundle.
+   O arquivo original fica como fonte, fora da página. */
 const photoModules = import.meta.glob<string>(
-  "../assets/bia/*.{jpg,jpeg,png,webp}",
+  "../assets/bia/*-{480,900,1200}.{jpg,webp}",
   { eager: true, query: "?url", import: "default" },
 );
 
+const WIDTHS = [480, 900, 1200] as const;
+const SIZES = "(max-width: 600px) 76vw, 440px";
+
+type Variant = { width: number; src: string };
+
+function variantsFor(base: string, ext: "jpg" | "webp"): Variant[] {
+  return WIDTHS.flatMap((width) => {
+    const src = photoModules[`../assets/bia/${base}-${width}.${ext}`];
+    return src ? [{ width, src }] : [];
+  });
+}
+
+function srcSet(variants: Variant[]) {
+  return variants.map((variant) => `${variant.src} ${variant.width}w`).join(", ");
+}
+
 const photos = PORTRAITS.flatMap((portrait) => {
-  const src = photoModules[`../assets/bia/${portrait.file}`];
-  return src ? [{ ...portrait, src }] : [];
+  const jpg = variantsFor(portrait.base, "jpg");
+  const webp = variantsFor(portrait.base, "webp");
+  if (jpg.length === 0) return [];
+  const fallback =
+    jpg.find((variant) => variant.width === 900) ?? jpg[jpg.length - 1];
+  return [{ ...portrait, jpg, webp, fallback: fallback.src }];
 });
 
 const TOTAL = photos.length;
@@ -154,7 +182,7 @@ export function PortraitStack() {
           return (
             <button
               type="button"
-              key={photo.file}
+              key={photo.base}
               className="polaroid"
               data-depth={depth}
               data-front={isFront || undefined}
@@ -173,14 +201,27 @@ export function PortraitStack() {
             >
               <span className="polaroid-card">
                 <span className="polaroid-photo">
-                  <img
-                    src={photo.src}
-                    alt={photo.description}
-                    style={{ objectPosition: photo.focus }}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
+                  <picture>
+                    {photo.webp.length > 0 ? (
+                      <source
+                        type="image/webp"
+                        srcSet={srcSet(photo.webp)}
+                        sizes={SIZES}
+                      />
+                    ) : null}
+                    <img
+                      src={photo.fallback}
+                      srcSet={srcSet(photo.jpg)}
+                      sizes={SIZES}
+                      width={photo.width}
+                      height={photo.height}
+                      alt={photo.description}
+                      style={{ objectPosition: photo.focus }}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  </picture>
                 </span>
                 <span className="polaroid-foot" aria-hidden="true">
                   <span className="polaroid-name">Bianca</span>

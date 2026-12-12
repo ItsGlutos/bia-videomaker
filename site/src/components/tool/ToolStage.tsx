@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
+import { useMediaQuery } from "../../lib/hooks";
 
 /*
  * iPhone 12 branco — modelo procedural.
@@ -443,6 +444,7 @@ function PhoneRig({ reduced }: { reduced: boolean }) {
 
   useEffect(() => {
     if (reduced) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
     const onMove = (event: PointerEvent) => {
       pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = (event.clientY / window.innerHeight) * 2 - 1;
@@ -561,18 +563,36 @@ function Scene({ reduced }: { reduced: boolean }) {
 
 export default function ToolStage() {
   const reduced = usePrefersReducedMotion();
+  const coarse = useMediaQuery("(pointer: coarse)");
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setVisible(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <Canvas
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: true }}
-      camera={{ position: [0, 0, 6.8], fov: 30, near: 0.1, far: 40 }}
-      frameloop={reduced ? "demand" : "always"}
-      className="tool-canvas"
-      style={{ position: "absolute", inset: 0 }}
-      aria-hidden="true"
-    >
-      <Scene reduced={reduced} />
-    </Canvas>
+    <div className="tool-canvas-wrap" ref={wrapRef}>
+      <Canvas
+        dpr={coarse ? [1, 1.25] : [1, 1.75]}
+        gl={{ antialias: true, alpha: true }}
+        camera={{ position: [0, 0, 6.8], fov: 30, near: 0.1, far: 40 }}
+        frameloop={!visible ? "never" : reduced ? "demand" : "always"}
+        className="tool-canvas"
+        style={{ position: "absolute", inset: 0 }}
+        aria-hidden="true"
+      >
+        <Scene reduced={reduced} />
+      </Canvas>
+    </div>
   );
 }

@@ -24,15 +24,21 @@ function DailyDiagram() {
       <div className="diagram-outs">
         <figure className="diagram-out">
           <span className="diagram-frame diagram-frame-wide" aria-hidden="true" />
-          <figcaption className="mono">16:9 · filme</figcaption>
+          <figcaption className="mono">
+            16:9<span className="diagram-out-note"> · filme</span>
+          </figcaption>
         </figure>
         <figure className="diagram-out">
           <span className="diagram-frame diagram-frame-square" aria-hidden="true" />
-          <figcaption className="mono">1:1 · corte</figcaption>
+          <figcaption className="mono">
+            1:1<span className="diagram-out-note"> · corte</span>
+          </figcaption>
         </figure>
         <figure className="diagram-out">
           <span className="diagram-frame diagram-frame-vertical" aria-hidden="true" />
-          <figcaption className="mono">9:16 · vertical</figcaption>
+          <figcaption className="mono">
+            9:16<span className="diagram-out-note"> · vertical</span>
+          </figcaption>
         </figure>
       </div>
 

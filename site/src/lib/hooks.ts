@@ -109,7 +109,7 @@ export function useFilmRoll<T extends HTMLElement>(count: number) {
 }
 
 /** Liga/desliga a revelação por scroll nos elementos com [data-reveal]. */
-export function useScrollReveal(enabled: boolean) {
+export function useScrollReveal(enabled: boolean, resetKey?: unknown) {
   useEffect(() => {
     const els = Array.from(
       document.querySelectorAll<HTMLElement>("[data-reveal]"),
@@ -132,5 +132,5 @@ export function useScrollReveal(enabled: boolean) {
     );
     for (const el of els) io.observe(el);
     return () => io.disconnect();
-  }, [enabled]);
+  }, [enabled, resetKey]);
 }

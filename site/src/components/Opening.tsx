@@ -1,5 +1,10 @@
 import { useInView, usePrefersReducedMotion } from "../lib/hooks";
-import { asset, site, whatsappHref, whatsappIsLive } from "../content";
+import {
+  asset,
+  contactHref,
+  contactLabel,
+  site,
+} from "../content";
 import { MotionSlot } from "./MotionSlot";
 import { RegisterMark } from "./Marks";
 
@@ -67,12 +72,11 @@ export function Opening() {
             <div className="opening-actions" data-reveal>
               <a
                 className="btn btn-primary"
-                href={whatsappHref()}
-                {...(whatsappIsLive
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
+                href={contactHref()}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                {whatsappIsLive ? "Falar no WhatsApp" : "Quero conversar"}
+                {contactLabel()}
                 <span aria-hidden="true">↗</span>
               </a>
               <a className="link-plain" href="#trabalhos">

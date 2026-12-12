@@ -1,4 +1,4 @@
-import { nav, whatsappHref, whatsappIsLive } from "../content";
+import { contactHref, contactLabel, nav } from "../content";
 import { RegisterMark } from "./Marks";
 
 export function Masthead() {
@@ -20,12 +20,11 @@ export function Masthead() {
 
         <a
           className="masthead-cta"
-          href={whatsappHref()}
-          {...(whatsappIsLive
-            ? { target: "_blank", rel: "noopener noreferrer" }
-            : {})}
+          href={contactHref()}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          {whatsappIsLive ? "WhatsApp" : "Contato"}
+          {contactLabel(true)}
           <span aria-hidden="true">↗</span>
         </a>
       </div>
