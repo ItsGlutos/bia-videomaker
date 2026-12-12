@@ -36,9 +36,10 @@ export function whatsappHref() {
 }
 
 export const nav = [
+  { label: "Sobre", href: "#sobre" },
+  { label: "Pós-produção", href: "#pos" },
   { label: "Trabalhos", href: "#trabalhos" },
   { label: "Processo", href: "#processo" },
-  { label: "Sobre", href: "#sobre" },
   { label: "Contato", href: "#contato" },
 ];
 

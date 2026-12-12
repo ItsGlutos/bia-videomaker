@@ -5,6 +5,7 @@ import { Opening } from "./components/Opening";
 import { Works } from "./components/Works";
 import { Process } from "./components/Process";
 import { About } from "./components/About";
+import { PostProduction } from "./components/PostProduction";
 import { Contact } from "./components/Contact";
 
 export default function App() {
@@ -26,9 +27,10 @@ export default function App() {
       <Masthead />
       <main>
         <Opening />
+        <About />
+        <PostProduction />
         <Works />
         <Process />
-        <About />
         <Contact />
       </main>
     </>

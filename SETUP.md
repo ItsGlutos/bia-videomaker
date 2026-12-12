@@ -48,8 +48,9 @@ npm run build    # tsc + vite build
 npm start        # dist/ em http://127.0.0.1:3000
 ```
 
-- Página única: abertura, trabalhos (três estudos de demonstração), processo em quatro passes, sobre, contato.
+- Página única: abertura, sobre, pós-produção com iPhone 12 em 3D, trabalhos (três estudos de demonstração), processo em quatro passes e contato.
 - Serigrafia em camadas sobre papel; Anton + Familjen Grotesk + Spline Sans Mono, auto-hospedadas.
+- iPhone 12 branco procedural em React Three Fiber (three + drei), na diagonal, com flutuação e giro suave; carregado por `import()` quando a seção se aproxima.
 - Seletor de formato acessível por trabalho (16:9, 1:1, 9:16), diálogo de vídeo com estado "ainda não adicionado".
 - Quatro `MotionSlot` reservados para animação/quebra de padrão; `?slots=1` mostra os contornos.
 - Movimento reduzido, skip link, foco visível e revelação por scroll com fallback sem JS.

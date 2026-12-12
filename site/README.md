@@ -31,7 +31,8 @@ site/
 │  └─ favicon.svg
 ├─ src/
 │  ├─ assets/bia/       fotos reais da Bia (o site lê até três)
-│  ├─ components/       Masthead, Opening, Works, Process, About, Contact
+│  ├─ components/       Masthead, Opening, About, PostProduction, Works, Process, Contact
+│  ├─ components/tool/  iPhone 12 branco em React Three Fiber
 │  ├─ lib/hooks.ts      revelação por scroll, in-view e movimento reduzido
 │  ├─ styles/site.css   sistema visual completo
 │  ├─ content.ts        TODO o texto, links e dados editáveis
@@ -86,6 +87,7 @@ Os três estudos atuais são **composições gráficas de demonstração**, não
 Elementos marcados com `<MotionSlot>` são áreas reservadas para animação ou quebra de padrão:
 
 - `hero-passes` — os três passes encaixando no registro.
+- `post-tool` — o iPhone 12 branco em 3D, flutuando na diagonal.
 - `process-diagram` — o diagrama "uma diária → três saídas", inclinado.
 - `about-pull` — a linha editorial em tamanho grande.
 - `contact-panel` — o bloco de contato.
