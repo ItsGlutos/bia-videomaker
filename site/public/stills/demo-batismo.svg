@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+      <feComposite operator="in" in2="SourceGraphic"/>
+    </filter>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5cf4e" stop-opacity="0.9"/>
+      <stop offset="70%" stop-color="#f5cf4e" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f5cf4e" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fcedb9"/>
+      <stop offset="100%" stop-color="#e8b008" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#fbf6ec"/>
+
+  <path d="M430 900V500a370 370 0 0 1 740 0v400Z" fill="#832b3d" opacity="0.09"/>
+  <path d="M430 900V500a370 370 0 0 1 740 0v400" fill="none" stroke="#6b2333" stroke-width="4" opacity="0.75"/>
+  <path d="M560 900V520a240 240 0 0 1 480 0v380" fill="none" stroke="#c89205" stroke-width="3" opacity="0.5"/>
+
+  <circle cx="800" cy="205" r="185" fill="url(#glow)" opacity="0.95"/>
+  <path d="M752 0h96l64 760H688Z" fill="url(#beam)" opacity="0.6"/>
+
+  <ellipse cx="800" cy="842" rx="560" ry="104" fill="#6b2333" opacity="0.2"/>
+  <g fill="none" stroke="#e8b008">
+    <ellipse cx="800" cy="842" rx="430" ry="72" stroke-width="3" opacity="0.85"/>
+    <ellipse cx="800" cy="842" rx="300" ry="50" stroke-width="2" opacity="0.7"/>
+    <ellipse cx="800" cy="842" rx="170" ry="30" stroke-width="2" opacity="0.55"/>
+  </g>
+
+  <circle cx="800" cy="466" r="31" fill="#3d131e"/>
+  <path d="M744 858c0-152 22-252 56-322 34 70 56 170 56 322Z" fill="#521a28"/>
+
+  <g stroke="#c89205" stroke-width="3" stroke-linecap="round" opacity="0.75">
+    <path d="M690 300v-24M910 330v-24M655 380h-24M945 410h24"/>
+    <path d="M1190 210c0 18-14 32-32 32s-32-14-32-32 14-32 32-32 32 14 32 32Z" fill="none"/>
+    <path d="M1158 150v18M1158 262v18M1096 210h18M1202 210h18"/>
+  </g>
+
+  <rect width="1600" height="1000" filter="url(#grain)" opacity="0.55"/>
+</svg>

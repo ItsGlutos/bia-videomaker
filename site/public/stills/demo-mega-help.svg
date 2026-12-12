@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="31" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.16"/></feComponentTransfer>
+      <feComposite operator="in" in2="SourceGraphic"/>
+    </filter>
+    <radialGradient id="haze" cx="50%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#f5cf4e" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f5cf4e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#191210"/>
+  <rect width="1600" height="1000" fill="url(#haze)"/>
+
+  <g fill="#e8b008" opacity="0.16">
+    <path d="M760 0 190 1000h170L830 0Z"/>
+    <path d="M840 0 1410 1000h-170L770 0Z"/>
+    <path d="M700 0 60 780l110 70L790 0Z"/>
+    <path d="M900 0 1540 780l-110 70L810 0Z"/>
+  </g>
+  <g fill="#fcedb9" opacity="0.1">
+    <path d="M800 0 470 1000h80L820 0Z"/>
+    <path d="M800 0 1130 1000h-80L780 0Z"/>
+  </g>
+
+  <circle cx="800" cy="290" r="150" fill="#e8b008" opacity="0.12"/>
+  <circle cx="800" cy="290" r="88" fill="none" stroke="#f5cf4e" stroke-width="2" opacity="0.35"/>
+  <circle cx="800" cy="290" r="56" fill="#fcedb9" opacity="0.14"/>
+
+  <rect x="340" y="716" width="920" height="92" fill="#832b3d"/>
+  <rect x="340" y="716" width="920" height="92" fill="none" stroke="#e8b008" stroke-width="2" opacity="0.65"/>
+  <rect x="340" y="716" width="920" height="8" fill="#fcedb9" opacity="0.35"/>
+
+  <g fill="#fbf6ec" opacity="0.24">
+    <circle cx="150" cy="912" r="17"/><circle cx="214" cy="938" r="13"/><circle cx="280" cy="916" r="19"/>
+    <circle cx="352" cy="944" r="14"/><circle cx="420" cy="918" r="16"/><circle cx="492" cy="942" r="12"/>
+    <circle cx="556" cy="914" r="18"/><circle cx="632" cy="946" r="13"/><circle cx="704" cy="920" r="17"/>
+    <circle cx="780" cy="944" r="14"/><circle cx="852" cy="918" r="18"/><circle cx="924" cy="942" r="12"/>
+    <circle cx="996" cy="916" r="16"/><circle cx="1068" cy="944" r="14"/><circle cx="1140" cy="920" r="19"/>
+    <circle cx="1212" cy="940" r="13"/><circle cx="1284" cy="914" r="17"/><circle cx="1356" cy="946" r="14"/>
+    <circle cx="1430" cy="918" r="16"/>
+  </g>
+  <g fill="#e8b008" opacity="0.4">
+    <circle cx="250" cy="880" r="4"/><circle cx="470" cy="874" r="3"/><circle cx="690" cy="884" r="4"/>
+    <circle cx="880" cy="878" r="3"/><circle cx="1080" cy="886" r="4"/><circle cx="1300" cy="876" r="3"/>
+  </g>
+
+  <rect width="1600" height="1000" filter="url(#grain)" opacity="0.7"/>
+</svg>

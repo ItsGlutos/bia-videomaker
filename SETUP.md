@@ -48,10 +48,10 @@ npm run build    # tsc + vite build
 npm start        # dist/ em http://127.0.0.1:3000
 ```
 
-- Página única: abertura, sobre, pós-produção com iPhone 12 em 3D, trabalhos (três estudos de demonstração), processo em quatro passes e contato.
+- Página única: abertura, sobre com as três fotos da Bia, pós-produção com iPhone 12 em 3D, tiragens em rolo de filme, processo em quatro passes e contato.
 - Serigrafia em camadas sobre papel; Anton + Familjen Grotesk + Spline Sans Mono, auto-hospedadas.
 - iPhone 12 branco procedural em React Three Fiber (three + drei), na diagonal, com flutuação e giro suave; carregado por `import()` quando a seção se aproxima.
-- Seletor de formato acessível por trabalho (16:9, 1:1, 9:16), diálogo de vídeo com estado "ainda não adicionado".
+- Tiragens: rolo de filme que se desenrola na horizontal com o scroll (3 quadros), mídia com seletor 16:9 / 1:1 / 9:16 e resumo à direita. Em telas estreitas e com movimento reduzido, lista empilhada com a mesma faixa perfurada.
 - Quatro `MotionSlot` reservados para animação/quebra de padrão; `?slots=1` mostra os contornos.
 - Movimento reduzido, skip link, foco visível e revelação por scroll com fallback sem JS.
 - Conteúdo centralizado em `site/src/content.ts`; fotos em `site/src/assets/bia/`.
@@ -65,7 +65,6 @@ npm start        # dist/ em http://127.0.0.1:3000
 ## Pendências
 
 - Número e link do WhatsApp (`whatsappPhone` em `site/src/content.ts`).
-- Salvar as fotos reais da Bia em `site/src/assets/bia/`.
-- Acervo de trabalhos e vídeos reais; trocar os estudos de demonstração.
-- Decidir se a peça 3D em `preserved/tool-3d/` entra no novo site.
+- Acervo real das três tiragens (Batismo, Casamento, Mega Help): trocar os SVGs de demonstração pelos vídeos e reescrever os resumos de exemplo com o relato da Bia.
+- Revisar o texto de exemplo da Mega Help com a Bia antes de publicar como trabalho real.
 

@@ -1,54 +1,6 @@
-import { bio, facts } from "../content";
-import { CropMarks } from "./Marks";
+import { bio, facts, site } from "../content";
 import { MotionSlot } from "./MotionSlot";
-
-const photoModules = import.meta.glob<string>(
-  "../assets/bia/*.{jpg,jpeg,png,webp}",
-  { eager: true, query: "?url", import: "default" },
-);
-
-const photos = Object.keys(photoModules)
-  .sort()
-  .map((key) => photoModules[key]);
-
-function PortraitStack() {
-  if (photos.length === 0) {
-    return (
-      <div className="portrait-stack portrait-stack-empty" data-reveal>
-        <figure className="portrait portrait-placeholder">
-          <span className="portrait-monogram" aria-hidden="true">
-            B
-          </span>
-          <figcaption className="mono">Retrato a caminho</figcaption>
-        </figure>
-        <CropMarks />
-      </div>
-    );
-  }
-
-  return (
-    <div className="portrait-stack" data-reveal>
-      {photos.slice(0, 3).map((src, index) => (
-        <figure
-          className={`portrait portrait-${index + 1}`}
-          key={src}
-        >
-          <img
-            src={src}
-            alt={
-              index === 0
-                ? "Retrato de Bia, videomaker"
-                : "Bia em um registro espontâneo"
-            }
-            loading="lazy"
-            decoding="async"
-          />
-        </figure>
-      ))}
-      <CropMarks />
-    </div>
-  );
-}
+import { PortraitStack } from "./PortraitStack";
 
 export function About() {
   return (
@@ -61,14 +13,35 @@ export function About() {
             Sobre
           </p>
           <h2 className="section-title" id="about-title" data-reveal>
-            Bia, 19, Cajamar.
+            {site.fullName}, {site.age}, {site.city}.
           </h2>
 
-          {bio.map((paragraph) => (
-            <p className="about-paragraph" key={paragraph} data-reveal>
+          {bio.map((paragraph, index) => (
+            <p
+              className={
+                index === 0 ? "about-paragraph about-lede" : "about-paragraph"
+              }
+              key={paragraph}
+              data-reveal
+            >
               {paragraph}
             </p>
           ))}
+
+          <a
+            className="ig-link"
+            href={site.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Instagram da ${site.fullName}, ${site.instagram.handle} — abre em nova aba`}
+            data-reveal
+          >
+            <span className="ig-label mono">Instagram</span>
+            <span className="ig-handle">{site.instagram.handle}</span>
+            <span className="ig-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
 
           <dl className="facts" data-reveal>
             {facts.map((fact) => (

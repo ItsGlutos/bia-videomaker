@@ -27,13 +27,13 @@ npm start          # serve dist/ em http://127.0.0.1:3000
 site/
 ├─ public/
 │  ├─ fonts/            Anton, Familjen Grotesk e Spline Sans Mono (auto-hospedadas)
-│  ├─ stills/           três estudos gráficos de demonstração (SVG)
+│  ├─ stills/           três quadros de demonstração (SVG) das tiragens
 │  └─ favicon.svg
 ├─ src/
 │  ├─ assets/bia/       fotos reais da Bia (o site lê até três)
-│  ├─ components/       Masthead, Opening, About, PostProduction, Works, Process, Contact
+│  ├─ components/       Masthead, Opening, About, PortraitStack, PostProduction, Works, Process, Contact
 │  ├─ components/tool/  iPhone 12 branco em React Three Fiber
-│  ├─ lib/hooks.ts      revelação por scroll, in-view e movimento reduzido
+│  ├─ lib/hooks.ts      rolo por scroll, revelação, in-view e movimento reduzido
 │  ├─ styles/site.css   sistema visual completo
 │  ├─ content.ts        TODO o texto, links e dados editáveis
 │  └─ App.tsx
@@ -76,11 +76,26 @@ O `import.meta.glob` em `About.tsx` encontra os arquivos automaticamente. Sem fo
 
 ### Trabalhos e mídia
 
-Os três estudos atuais são **composições gráficas de demonstração**, não trabalhos de clientes. Quando o acervo real chegar:
+A seção "Tiragens" é um rolo de filme: uma faixa alta prende a tela e desenrola
+a película na horizontal conforme o scroll. Cada quadro ativo troca o projeto
+abaixo — mídia à esquerda, relato à direita.
+
+Os três projetos atuais (**Batismo**, **Casamento** e **Mega Help**) são
+**provas de demonstração**: os quadros são estudos gráficos em SVG e os resumos
+são textos de exemplo, não relatos de trabalhos entregues. Quando o acervo real
+chegar:
 
 1. Troque `still` pelos arquivos reais (ou vídeos/pôsteres).
-2. Atualize `alt`, `title`, `line` e `demo: false`.
+2. Atualize `title`, `kind`, `line`, `notes`, `alt` e `demo: false`.
 3. O diálogo de play hoje avisa que o vídeo não foi adicionado — troque-o pelo player quando houver filme.
+
+O rolo só monta em telas com mais de 900px e sem `prefers-reduced-motion`. Nas
+telas estreitas e com movimento reduzido, os três trabalhos aparecem empilhados
+com a mesma faixa perfurada e o mesmo seletor de formato.
+
+Para conferir o rolo no lugar, role a seção "Tiragens" em
+`http://localhost:5173`; os quadros também são botões e levam ao projeto
+correspondente.
 
 ## Espaços para animação
 
@@ -98,10 +113,11 @@ Abra `http://localhost:5173/?slots=1` para ver todos os slots com contorno e eti
 
 - Um `h1`, seções com `aria-labelledby`, skip link.
 - Seletor de formato é um `tablist` com setas, Home e End.
+- O rolo é navegável por teclado: cada quadro é um botão com `aria-current` e leva ao projeto.
 - Diálogo nativo `<dialog>` com foco gerenciado.
-- Marcas de registro e stills decorativos com `aria-hidden`.
+- Marcas de registro e imagens decorativas com `aria-hidden`; o detalhe ativo tem título próprio.
 - WCAG 2.2 AA de contraste nos pares usados; foco visível; alvos de toque.
-- Movimento reduzido desliga transições e já entrega os passes encaixados.
+- Movimento reduzido desliga transições, troca o rolo pela lista empilhada e entrega os passes encaixados.
 
 ## Direção
 

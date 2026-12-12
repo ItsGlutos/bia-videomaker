@@ -5,11 +5,17 @@
 
 export const site = {
   name: "Bia Videomaker",
+  fullName: "Bianca",
   firstName: "Bia",
   age: 19,
   city: "Cajamar",
   state: "SP",
   year: "2026",
+
+  instagram: {
+    handle: "@eubiancarangell",
+    url: "https://www.instagram.com/eubiancarangell/",
+  },
 
   // TODO: colar o número do WhatsApp no formato internacional, só dígitos.
   // Ex.: "5511999999999". Enquanto estiver vazio, a CTA leva à seção de contato
@@ -44,7 +50,7 @@ export const nav = [
 ];
 
 export const bio = [
-  "Tenho 19 anos, moro em Cajamar (SP) e filho histórias que acontecem de verdade. Gosto da luz que aparece sem aviso, do riso que escapa no meio da cena e da edição que deixa tudo respirar.",
+  "Meu nome é Bianca, mas pode me chamar de\u00A0Bia. Tenho 19 anos, moro em Cajamar (SP) e filmo histórias que acontecem de verdade. Gosto da luz que aparece sem aviso, do riso que escapa no meio da cena e da edição que deixa tudo respirar.",
   "Estou começando — com a esperança de quem acredita que o vídeo pode guardar o que a memória perde. Se você tem uma marca, um evento ou uma ideia, vamos conversar.",
 ];
 
@@ -59,40 +65,67 @@ export type Format = "16:9" | "1:1" | "9:16";
 
 export const formats = ["16:9", "1:1", "9:16"] as const;
 
+export type WorkNote = {
+  label: string;
+  value: string;
+};
+
 export type Work = {
   id: string;
   title: string;
+  kind: string;
   line: string;
+  notes: WorkNote[];
   still: string;
   alt: string;
   demo: boolean;
 };
 
-/* Mídia de demonstração: os stills são estudos gráficos, não trabalhos reais.
-   Quando o acervo da Bia chegar, troque `still`, `alt` e `demo: false`. */
+/* Prova de demonstração: as imagens são estudos gráficos e os resumos são
+   textos de exemplo, não relatos de projetos entregues. Quando a Bia enviar o
+   acervo real (vídeo + relato), troque `still`, `alt`, `line`, `notes` e
+   `demo: false`. */
 export const works: Work[] = [
   {
-    id: "estudo-01",
-    title: "Luz de fim de tarde",
-    line: "Estudo de temperatura e silêncio. Um enquadramento que respira antes de cortar.",
-    still: "/stills/estudo-01.svg",
-    alt: "Estudo gráfico abstrato em amarelo e marsala, com um disco de tinta e textura de papel.",
+    id: "tiragem-01",
+    title: "Batismo",
+    kind: "Batismo · igreja",
+    line: "Cheguei antes de todo mundo e fiquei com a câmera baixa, perto da água. O filme ficou no que acontece antes do mergulho: a mão que procura a outra, a respiração funda, a família em silêncio. Cortei pouco — o som do lugar faz metade do trabalho.",
+    notes: [
+      { label: "Captação", value: "Ritual, família e som do lugar" },
+      { label: "Edição", value: "Cortes longos, pouca intervenção" },
+      { label: "Saídas", value: "16:9 · 1:1 · 9:16" },
+    ],
+    still: "/stills/demo-batismo.svg",
+    alt: "Estudo gráfico em papel creme: um feixe dourado desce sobre uma figura diante de ondas marsala.",
     demo: true,
   },
   {
-    id: "estudo-02",
-    title: "Riso solto",
-    line: "Estudo de ritmo: dois planos, uma pausa, o riso que entra fora do tempo.",
-    still: "/stills/estudo-02.svg",
-    alt: "Estudo gráfico abstrato com retângulos translúcidos sobrepostos em amarelo e vinho.",
+    id: "tiragem-02",
+    title: "Casamento",
+    kind: "Casamento · dia inteiro",
+    line: "Um dia inteiro de gravação para um filme de três minutos. A parte difícil não foi filmar: foi escolher. Deixei de fora o excesso e fiquei com o primeiro olhar, o abraço da mãe e a pista cheia — o resto virou material para os cortes curtos.",
+    notes: [
+      { label: "Captação", value: "Preparação, cerimônia e festa" },
+      { label: "Edição", value: "Seleção e ritmo" },
+      { label: "Saídas", value: "16:9 · 1:1 · 9:16" },
+    ],
+    still: "/stills/demo-casamento.svg",
+    alt: "Estudo gráfico com dois anéis sobrepostos, um dourado e um marsala, sobre papel creme.",
     demo: true,
   },
   {
-    id: "estudo-03",
-    title: "Rua em movimento",
-    line: "Estudo de deslocamento e cor. O fundo muda de temperatura sem trocar de lugar.",
-    still: "/stills/estudo-03.svg",
-    alt: "Estudo gráfico abstrato com faixas horizontais e uma mancha de tinta escura.",
+    id: "tiragem-03",
+    title: "Mega Help",
+    kind: "Evento · Igreja Universal",
+    line: "Palco grande, luz mudando o tempo todo e pouca margem para repetir. Gravei o que acontecia no palco sem perder a plateia e trabalhei o áudio da mesa junto com a imagem. O resumo saiu no mesmo fim de semana, ainda com o barulho do evento na cabeça.",
+    notes: [
+      { label: "Captação", value: "Palco, plateia e áudio da mesa" },
+      { label: "Edição", value: "Resumo no fim de semana" },
+      { label: "Saídas", value: "16:9 · 1:1 · 9:16" },
+    ],
+    still: "/stills/demo-mega-help.svg",
+    alt: "Estudo gráfico escuro com feixes de luz dourados sobre um palco marsala e uma plateia de pontos.",
     demo: true,
   },
 ];
