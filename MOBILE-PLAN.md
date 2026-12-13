@@ -4,11 +4,12 @@
 **Data da auditoria:** 12/12/2026
 **Escopo:** experiência mobile do site atual (o desktop fica como referência e não deve regredir)
 
-> **Status (12/12/2026):** o protótipo segue sem WhatsApp — decisão de produto.
+> **Status (13/12/2026):** o protótipo segue sem WhatsApp — decisão de produto.
 > Por isso a CTA primária usa o Instagram, que já existe. As Fases 0 e 1 estão
 > implementadas; a Fase 2 entrou inteira (toque, leitura, composição, performance
-> e a fita selecionável do mobile, agora com carretel dinâmico). A Fase 3 depende
-> do acervo real (reel e vídeos). A ordem mobile escolhida foi a **A** (Trabalhos
+> e a fita selecionável do mobile, agora com carretel dinâmico). O passe de
+> 13/12 adicionou formas suaves e BlurText (React Bits). A Fase 3 depende do
+> acervo real (reel e vídeos). A ordem mobile escolhida foi a **A** (Trabalhos
 > antes de Sobre), com a ordem do desktop preservada. As dificuldades de
 > iOS/Safari e a matriz de suporte estão em `MOBILE-NOTES.md`.
 
@@ -298,6 +299,9 @@ Implementado neste passe:
 - [x] Palco fixo 4:3 no seletor de formato; zero deslocamento ao alternar 16:9, 1:1 e 9:16.
 - [x] Fita selecionável no mobile: Batismo / Casamento / Mega Help visíveis na faixa perfurada; a janela dourada desliza até o quadro, o carretel gira e só o projeto ativo é renderizado (página caiu de ~8.900px para ~7.300px).
 - [x] Carretel dinâmico: ele mede o centro do quadro ativo e para centralizado acima dele, junto com a janela dourada; o contador `01 / 03` saiu do mobile (desktop preservado).
+- [x] Formas suaves: arcos finos no hero e atrás do quadro, traço dourado sob a oferta, pílulas de metadados/seletor/selos e dock mobile em cápsula.
+- [x] BlurText (React Bits + `motion`) no hero e na linha editorial; movimento reduzido respeitado.
+- [x] 200% de texto em 320px mitigado: dock, cabeçalho de Trabalhos e nomes da fita limitados por `vw`, sem overflow horizontal.
 - [x] 3D sob toque no mobile/ponteiro coarse; dpr limitado, render pausado fora da viewport, sem parallax de ponteiro.
 - [x] Fotos responsivas em JPG + WebP (480/900/1200) com `srcset`, `sizes`, dimensões e script de geração.
 - [x] Alvos de toque de 44px, piso de 11px para metadados, viewport com `viewport-fit=cover`, diálogo com `dvh`.
@@ -306,8 +310,9 @@ Implementado neste passe:
 
 Ainda pendente:
 
-- [ ] Validação em aparelho real (iPhone/Safari e Android intermediário) e com 200% de zoom.
-- [ ] Frente Apple/iOS: decidir piso de suporte e tratar `color-mix()` (iOS < 16.2), safe areas laterais, 200% em 320px, `<dialog>`/scroll do fundo e HEIC. Detalhes e matriz em `MOBILE-NOTES.md`.
+- [ ] Validação em aparelho real (iPhone/Safari e Android intermediário) e com 200% de zoom; conferir o BlurText e a leitura do dock.
+- [ ] Frente Apple/iOS: decidir piso de suporte e tratar `color-mix()` (iOS < 16.2), safe areas laterais, `<dialog>`/scroll do fundo e HEIC. O 200% em 320px foi mitigado por `vw`, mas precisa de validação real. Detalhes e matriz em `MOBILE-NOTES.md`.
+- [ ] Medir o custo do `motion`/BlurText (~44 kB gzip no bundle principal) e do blur no iPhone; se pesar, migrar para `LazyMotion`/`m` ou reveal de CSS.
 - [ ] Fase 3: reel, vídeos verticais, player real e cases.
 - [ ] Decidir se o texto "Sobre" continua depois dos trabalhos ou se vira um teaser (a ordem atual é a opção A).
 

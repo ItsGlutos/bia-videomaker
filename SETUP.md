@@ -50,9 +50,10 @@ npm start        # dist/ em http://127.0.0.1:3000
 
 - Página única: abertura, sobre com as três fotos da Bia, pós-produção com iPhone 12 em 3D, tiragens em rolo de filme, processo em quatro passes e contato.
 - Serigrafia em camadas sobre papel; Anton + Familjen Grotesk + Spline Sans Mono, auto-hospedadas.
+- Formas suaves sem trocar a tipografia: arcos finos, traço dourado sob a oferta, pílulas de metadados e dock mobile em cápsula.
 - iPhone 12 branco procedural em React Three Fiber (three + drei), na diagonal, com flutuação e giro suave; carregado por `import()` quando a seção se aproxima.
-- Tiragens: rolo de filme que se desenrola na horizontal com o scroll (3 quadros), mídia com seletor 16:9 / 1:1 / 9:16 e resumo à direita. Em telas estreitas e com movimento reduzido, lista empilhada com a mesma faixa perfurada.
-- Quatro `MotionSlot` reservados para animação/quebra de padrão; `?slots=1` mostra os contornos.
+- Tiragens: rolo de filme que se desenrola na horizontal com o scroll (3 quadros), mídia com seletor 16:9 / 1:1 / 9:16 e resumo à direita. Em telas estreitas, fita selecionável com carretel dinâmico.
+- `MotionSlot`s reservados para animação/quebra de padrão; `?slots=1` mostra os contornos. O hero e a linha editorial usam BlurText (React Bits + `motion`).
 - Movimento reduzido, skip link, foco visível e revelação por scroll com fallback sem JS.
 - Conteúdo centralizado em `site/src/content.ts`; fotos em `site/src/assets/bia/`.
 

@@ -5,6 +5,7 @@ import {
   contactLabel,
   site,
 } from "../content";
+import BlurText from "./BlurText/BlurText";
 import { MotionSlot } from "./MotionSlot";
 import { RegisterMark } from "./Marks";
 
@@ -62,9 +63,17 @@ export function Opening() {
               <span className="wordmark-line wordmark-outline">Videomaker</span>
             </h1>
 
-            <p className="offer" data-reveal>
-              {site.offer}
-            </p>
+            <BlurText
+              text={site.offer}
+              className="offer"
+              animateBy="words"
+              effect="focus"
+              trigger="load"
+              delay={100}
+              stepDuration={0.58}
+              blur={6}
+              staggerFrom="start"
+            />
             <p className="offer-note" data-reveal>
               {site.offerNote}
             </p>

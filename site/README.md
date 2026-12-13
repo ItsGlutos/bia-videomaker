@@ -33,7 +33,7 @@ site/
 │  └─ make-photo-variants.py   variantes responsivas das fotos (JPG + WebP)
 ├─ src/
 │  ├─ assets/bia/       fotos reais da Bia + variantes geradas
-│  ├─ components/       Masthead, MobileDock, Opening, About, PortraitStack, PostProduction, Works, Process, Contact
+│  ├─ components/       Masthead, MobileDock, Opening, About, PortraitStack, PostProduction, Works, Process, Contact, BlurText
 │  ├─ components/tool/  iPhone 12 branco em React Three Fiber
 │  ├─ lib/hooks.ts      rolo por scroll, revelação, in-view e movimento reduzido
 │  ├─ styles/site.css   sistema visual completo
@@ -136,7 +136,7 @@ Abaixo de 760px, a ordem das seções muda para colocar o trabalho antes da
 biografia: Abertura → Trabalhos → Sobre → Pós → Processo → Contato. A ordem do
 desktop continua Abertura → Sobre → Pós → Trabalhos → Processo → Contato.
 
-Uma barra fixa no rodapé (`MobileDock`) oferece **Trabalhos**, **Menu** (folha
+Uma cápsula fixa no rodapé (`MobileDock`) oferece **Trabalhos**, **Menu** (folha
 com as cinco seções) e **Falar** (canal de contato real). Ela some quando um
 `<dialog>` está aberto, respeita `safe-area-inset-bottom` e não cobre o rodapé.
 
@@ -154,7 +154,7 @@ Elementos marcados com `<MotionSlot>` são áreas reservadas para animação ou 
 - `hero-passes` — os três passes encaixando no registro.
 - `post-tool` — o iPhone 12 branco em 3D, flutuando na diagonal.
 - `process-diagram` — o diagrama "uma diária → três saídas", inclinado.
-- `about-pull` — a linha editorial em tamanho grande.
+- `about-pull` — a linha editorial em tamanho grande (BlurText).
 - `contact-panel` — o bloco de contato.
 
 Abra `http://localhost:5173/?slots=1` para ver todos os slots com contorno e etiqueta. O movimento de encaixe já está implementado e respeita `prefers-reduced-motion`.
@@ -170,6 +170,21 @@ Abra `http://localhost:5173/?slots=1` para ver todos os slots com contorno e eti
 - Alvos de toque do mobile com pelo menos 44px de altura (topo, abas, links, menu, dock e fechar).
 - Movimento reduzido desliga transições; no desktop, troca o rolo pela lista empilhada, e no mobile mantém a fita sem animação.
 - No mobile, o grão fixo e o blur do masthead são desligados para reduzir custo de composição.
+
+## Formas e movimento
+
+O sistema gráfico ganhou uma camada mais macia sem trocar a tipografia:
+
+- arcos finos de “camarim” no hero e atrás dos quadros de trabalho;
+- traço dourado desenhado à mão sob a oferta;
+- pílulas em metadados, seletor de formato, selos e CTAs;
+- cartão de contato com canto assimétrico e seta em círculo;
+- dock mobile em cápsula de papel, centralizado, com largura máxima de 560px.
+
+O hero e a linha “Guardar o que passa.” usam **BlurText** (React Bits, via
+`motion`) para uma revelação de foco suave. O componente e o CSS global
+respeitam `prefers-reduced-motion`. O custo é conhecido: `motion` adiciona
+~44 kB gzip ao bundle principal.
 
 ## Direção
 

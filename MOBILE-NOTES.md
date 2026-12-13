@@ -1,7 +1,7 @@
 # Desenvolvimento mobile — notas e dificuldades Apple
 
 **Projeto:** Bia Videomaker · React 19 + Vite
-**Atualizado:** 12/12/2026
+**Atualizado:** 13/12/2026
 **Escopo:** experiência mobile (≤900px), com foco em iOS/iPadOS.
 **Documento vivo:** este arquivo acumula decisões, medições e pendências. O plano
 macro continua em `MOBILE-PLAN.md`.
@@ -23,8 +23,13 @@ macro continua em `MOBILE-PLAN.md`.
 - O **contador `01 / 03` foi removido do mobile**. No desktop ele permanece como
   leitura do scroll.
 - O desktop (>900px) continua com o rolo sticky por scroll; nada mudou lá.
-- O menu mobile (`<dialog>`), o dock de polegar, o palco 4:3, as fotos
-  responsivas e o 3D sob toque continuam como estavam.
+- O passe de 13/12 adicionou **formas suaves** sem trocar a tipografia:
+  arcos finos no hero e atrás dos quadros, traço dourado desenhado sob a
+  oferta, pílulas nos metadados/seletor/selos e o dock mobile em cápsula.
+- O hero (oferta) e a linha “Guardar o que passa.” usam **BlurText** (React
+  Bits + `motion`) para uma revelação de foco.
+- O menu mobile (`<dialog>`), o palco 4:3, as fotos responsivas e o 3D sob toque
+  continuam como estavam.
 
 ---
 
@@ -85,14 +90,17 @@ parada, todos os alvos ficam disponíveis, e o **carretel** é o indicador móve
 - [x] 320×568 e 360×568: mesmos cliques e recentralização.
 - [x] Resize com o quadro 03 ativo; recentralização em < 500ms.
 - [x] Teclado: setas, Home e End.
-- [x] Texto a 200% em 390px: sem overflow horizontal; nomes quebram em duas
-      linhas; carretel centralizado.
+- [x] Texto a 200% em 390px: sem overflow horizontal; carretel centralizado.
+- [x] Texto a 200% em 320px: sem overflow horizontal; dock, títulos e nomes da
+      fita cabem depois do ajuste por `vw` (ver §5.6).
+- [x] 320/390/1280: arcos, pílulas, cápsula do dock e arco do quadro sem gerar
+      scroll horizontal visível.
+- [x] BlurText do hero e da linha editorial renderiza e revela no scroll.
 - [x] `npm run build` (tsc + Vite) passando.
 - [x] Desktop 1280: `.works-roll` intacto, contador `01 / 03` preservado.
 - [x] Console sem erros ou warnings no fluxo da fita.
 - [ ] iPhone/Safari real.
 - [ ] Android intermediário real.
-- [ ] Texto a 200% em 320px: **falha conhecida** (ver §5.6).
 
 ### Lição de teste
 
@@ -113,7 +121,7 @@ arredondadas para o primeiro iOS com suporte completo.
 | Variáveis CSS | Todo o tema | 9.3 parcial / 10 | Tema inteiro quebra |
 | `env(safe-area-inset-*)` | Masthead, dock, folha | 11 | Conteúdo sob notch/home indicator |
 | `position: sticky` | Masthead; rolo desktop | 8 | Masthead deixa de fixar |
-| `IntersectionObserver` | Revelação por scroll | 12.1 | Revelação não dispara (conteúdo fica oculto) |
+| `IntersectionObserver` | Revelação por scroll; BlurText | 12.1 | Revelação não dispara (conteúdo fica oculto) |
 | `ResizeObserver` | Carretel dinâmico | 13.1 | Carretel não recentraliza no resize |
 | `min()/max()/clamp()` | Tipografia e espaçamentos | 13.4 | Tamanhos caem para valor inválido |
 | WebP | Fotos responsivas | 14 | Cai para JPG via `<picture>` |
@@ -203,17 +211,21 @@ Não é um ajuste de uma linha: são 21 usos e alguns tokens.
 
 ### 5.6 Texto grande, zoom e Dynamic Type
 
-- Teste de 200% em 390px passa; **em 320px estoura**:
-  - o dock (Trabalhos/Menu/Falar) passa da largura;
-  - o cabeçalho de Trabalhos (`Provas impressas`, `Tiragens`) também.
-- A causa inclui `--gutter: clamp(1.25rem, 4vw, 3rem)`: com root em 32px, o
-  mínimo vira 40px de cada lado, encolhendo o conteúdo.
-- Não há `-webkit-text-size-adjust: 100%`; o Safari pode inflar texto
-  automaticamente em algumas situações (especialmente horizontal).
+- Teste de 200% em 390px passa. Em 320px, a versão anterior estourava no dock e
+  no cabeçalho de Trabalhos; em 13/12/2026 isso foi **mitigado**:
+  - o dock usa fonte limitada por `vw` e os três rótulos cabem sem corte;
+  - títulos display usam `min()` com `vw` no mobile, sem criar overflow;
+  - os nomes da fita usam `min(1.0625rem, 4.2vw)` e cabem em uma linha;
+  - `-webkit-text-size-adjust: 100%` foi aplicado no `html`.
+- A causa original inclui `--gutter: clamp(1.25rem, 4vw, 3rem)`: com root em
+  32px, o mínimo vira 40px de cada lado, encolhendo o conteúdo.
+- **Trade-off assumido:** para caber a 320px com texto a 200%, o outline do
+  wordmark, os nomes da fita e os rótulos do dock não escalam 200%. A leitura
+  continua possível, mas precisa ser conferida em iPhone real.
 - Texto do sistema (Dynamic Type) não escala `rem` sozinho; o que escala é o
   zoom de página do Safari. O teste de 200% simula esse zoom.
-- Na fita, os nomes quebram em duas linhas em vez de truncar; o índice é
-  decorativo (`aria-hidden`) e fica em 10px fixos.
+- Na fita, os nomes quebram em vez de truncar; o índice é decorativo
+  (`aria-hidden`) e fica em 10px fixos.
 
 ### 5.7 Toque, hover e foco
 
@@ -277,6 +289,22 @@ Apple:
 - Quando o WhatsApp entrar, `wa.me` segue a mesma lógica de app/web; nenhum
   número deve ser inventado no protótipo.
 
+### 5.13 BlurText e animação editorial
+
+- O hero (oferta) e a linha “Guardar o que passa.” usam **BlurText**, componente
+  do React Bits, via `motion`. O efeito é `filter: blur()` + opacidade + leve
+  escala, disparado no load ou quando a linha entra na viewport.
+- O componente usa `IntersectionObserver` (iOS 12.1+) e
+  `MotionConfig reducedMotion="user"`; com movimento reduzido, o texto não
+  executa a coreografia.
+- Custo assumido: o `motion` entrou no bundle principal (~44 kB gzip a mais).
+  Se o iPhone modesto engasgar na entrada, o próximo passo é trocar por uma
+  variante `LazyMotion`/`m` ou por um reveal só de CSS.
+- `filter: blur()` fica restrito ao texto durante a entrada; não deve ser
+  colocado em ancestrais do canvas 3D.
+- O BlurText usa um `<p>`; por isso não foi aplicado dentro do `<h1>`.
+- Testar no Safari real: texto sem salto e animação sem atraso perceptível.
+
 ---
 
 ## 6. Pendências priorizadas para o passe Apple
@@ -288,18 +316,23 @@ Apple:
       `@supports`, começando por `--rule`, `--rule-soft` e fundos da fita.
 - [ ] Testar em iPhone real: Safari, 390×844 e 320×568, com barra dinâmica.
 
-**P1 — correções prováveis**
+**P1 – correções prováveis**
 
-- [ ] 200% de texto em 320px: dock e cabeçalho de Trabalhos.
+- [x] 200% de texto em 320px: mitigado com fontes limitadas por `vw`; falta
+      validar leitura em iPhone real.
 - [ ] Safe areas laterais em paisagem (notch).
 - [ ] Scroll do fundo e foco do `<dialog>` no Safari/VoiceOver.
 - [ ] HEIC no gerador de fotos (`pillow-heif` ou export JPG).
-- [ ] `-webkit-text-size-adjust: 100%` (avaliar impacto em Dynamic Type).
+- [x] `-webkit-text-size-adjust: 100%` aplicado; conferir impacto em Dynamic
+      Type no aparelho.
 
-**P2 — performance e acabamento**
+**P2 – performance e acabamento**
 
 - [ ] Medir o custo do `filter: drop-shadow` no carretel em iPhone modesto;
       se engasgar, separar o filtro do elemento transformado.
+- [ ] Medir o `motion`/BlurText no bundle principal (~44 kB gzip) e o custo do
+      blur na entrada do hero em iPhone modesto. Se pesar, migrar para
+      `LazyMotion`/`m` ou reveal só de CSS.
 - [ ] Conferir WebGL em Low Power Mode e reentrada na seção.
 - [ ] Conferir seleção real de `srcset` (480/900/1200) no Safari.
 
@@ -320,6 +353,8 @@ Apple:
 - [ ] Clicar 01 → 03 → 01; conferir carretel centralizado e janela dourada.
 - [ ] Girar o aparelho com o quadro 03 ativo; conferir recentralização.
 - [ ] Zoom de página em 200%; conferir fita, dock e cabeçalho.
+- [ ] Conferir o BlurText do hero e da linha editorial no scroll e com
+      movimento reduzido.
 - [ ] Modo de Baixo Consumo: 3D, autoplay futuro e transições.
 - [ ] Movimento reduzido ativado no sistema.
 - [ ] VoiceOver no menu e na fita.
@@ -351,7 +386,23 @@ Apple:
 - Testes em 390/360/320, resize, teclado, 200% em 390 e build.
 - Documentadas as dificuldades Apple e a matriz de suporte acima.
 
+### 13/12/2026 — formas suaves + BlurText
+
+- Adicionados arcos finos no hero e atrás do quadro de trabalho, traço dourado
+  desenhado sob a oferta, pílulas em metadados/seletor/selos, cartão de contato
+  com canto assimétrico e dock mobile em cápsula de papel.
+- **BlurText** (React Bits + `motion`) no hero e em “Guardar o que passa.”.
+- 200% em 320px: eliminado o overflow do dock e do cabeçalho; nomes da fita e
+  fontes de navegação limitados por `vw`.
+- Carretel continua centralizando: 390 → 02/03 com diferença 0px; 320 com o
+  quadro 01 ativo recentraliza em 55.
+- Desktop 1280 sem overflow horizontal; `.works-roll` e contador preservados.
+- Build (`tsc --noEmit` + Vite) passando; console sem erros novos.
+- Custo registrado: `motion` no bundle principal (+~44 kB gzip). Reavaliar em
+  aparelho real.
+
 ### Pendente de registro
 
 - Teste em aparelho real.
 - Decisão sobre piso iOS e fallback de `color-mix()`.
+- Validar o BlurText e a leitura do dock a 200% em iPhone/Safari.
