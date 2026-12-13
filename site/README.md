@@ -46,11 +46,17 @@ site/
 
 Quase tudo vive em `src/content.ts`:
 
-- `site` — nome, idade, cidade, ano, oferta, **número do WhatsApp** e mensagem pré-preenchida.
+- `site` — nome, nascimento, idade calculada, cidade, ano, oferta, **número do WhatsApp** e mensagem pré-preenchida.
 - `bio` — dois parágrafos da seção Sobre.
 - `facts` — a grade de dados.
 - `works` — as tiragens. `demo: true` mantém o selo de demonstração.
 - `process` — as quatro etapas.
+
+### Idade
+
+`site.birthDate` guarda o nascimento em ISO (`2006-11-09`). `site.age` é
+calculado por `ageFrom()` a cada carregamento, e `bio`/`facts` consomem esse
+valor. Não edite a idade à mão: troque apenas a data de nascimento.
 
 ### WhatsApp e contato
 

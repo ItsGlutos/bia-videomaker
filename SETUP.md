@@ -55,7 +55,7 @@ npm start        # dist/ em http://127.0.0.1:3000
 - Tiragens: rolo de filme que se desenrola na horizontal com o scroll (3 quadros), mídia com seletor 16:9 / 1:1 / 9:16 e resumo à direita. Em telas estreitas, fita selecionável com carretel dinâmico.
 - `MotionSlot`s reservados para animação/quebra de padrão; `?slots=1` mostra os contornos. O hero e a linha editorial usam BlurText (React Bits + `motion`).
 - Movimento reduzido, skip link, foco visível e revelação por scroll com fallback sem JS.
-- Conteúdo centralizado em `site/src/content.ts`; fotos em `site/src/assets/bia/`.
+- Conteúdo centralizado em `site/src/content.ts`; a idade é calculada a partir de `site.birthDate` (09/11/2006), não digitada à mão; fotos em `site/src/assets/bia/`.
 
 ## O que foi removido
 

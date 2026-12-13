@@ -3,11 +3,28 @@
    Tudo que é fato, texto ou link fica aqui — o resto é apresentação.
    ========================================================================== */
 
+/** Nascimento da Bia em ISO (ano-mês-dia): 9 de novembro de 2006. */
+const BIRTH_DATE = "2006-11-09";
+
+/**
+ * Idade em anos completos na data informada.
+ * Compara mês e dia no fuso local para não depender do parser de datas.
+ */
+export function ageFrom(birthDate: string, today = new Date()): number {
+  const [year, month, day] = birthDate.split("-").map(Number);
+  const age = today.getFullYear() - year;
+  const beforeBirthday =
+    today.getMonth() + 1 < month ||
+    (today.getMonth() + 1 === month && today.getDate() < day);
+  return beforeBirthday ? age - 1 : age;
+}
+
 export const site = {
   name: "Bia Videomaker",
   fullName: "Bianca",
   firstName: "Bia",
-  age: 19,
+  birthDate: BIRTH_DATE,
+  age: ageFrom(BIRTH_DATE),
   city: "Cajamar",
   state: "SP",
   year: "2026",
@@ -64,12 +81,12 @@ export const nav = [
 ];
 
 export const bio = [
-  "Meu nome é Bianca, mas pode me chamar de\u00A0Bia. Tenho 19 anos, moro em Cajamar (SP) e filmo histórias que acontecem de verdade. Gosto da luz que aparece sem aviso, do riso que escapa no meio da cena e da edição que deixa tudo respirar.",
+  `Meu nome é Bianca, mas pode me chamar de\u00A0Bia. Tenho ${site.age} anos, moro em Cajamar (SP) e filmo histórias que acontecem de verdade. Gosto da luz que aparece sem aviso, do riso que escapa no meio da cena e da edição que deixa tudo respirar.`,
   "Estou começando — com a esperança de quem acredita que o vídeo pode guardar o que a memória perde. Se você tem uma marca, um evento ou uma ideia, vamos conversar.",
 ];
 
 export const facts = [
-  { label: "Idade", value: "19 anos" },
+  { label: "Idade", value: `${site.age} anos` },
   { label: "Base", value: "Cajamar, SP" },
   { label: "Formato", value: "16:9 · 1:1 · 9:16" },
   { label: "Foco", value: "Marcas, eventos e ideias" },
