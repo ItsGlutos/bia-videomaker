@@ -23,9 +23,10 @@ macro continua em `MOBILE-PLAN.md`.
 - O **contador `01 / 03` foi removido do mobile**. No desktop ele permanece como
   leitura do scroll.
 - O desktop (>900px) continua com o rolo sticky por scroll; nada mudou lá.
-- O passe de 13/12 adicionou **formas suaves** sem trocar a tipografia:
-  arcos finos no hero e atrás dos quadros, traço dourado desenhado sob a
-  oferta, pílulas nos metadados/seletor/selos e o dock mobile em cápsula.
+- O passe de 13/12 adicionou **formas suaves** e fechou com uma tipografia
+  editorial aprovada: **Instrument Serif** na oferta, nos títulos de seção, na
+  linha “Guardar o que passa.” e na capitular do Sobre. Anton permanece no
+  wordmark, nos números e nos nomes das tiragens.
 - O hero (oferta) e a linha “Guardar o que passa.” usam **BlurText** (React
   Bits + `motion`) para uma revelação de foco.
 - O menu mobile (`<dialog>`), o palco 4:3, as fotos responsivas e o 3D sob toque
@@ -96,6 +97,11 @@ parada, todos os alvos ficam disponíveis, e o **carretel** é o indicador móve
 - [x] 320/390/1280: arcos, pílulas, cápsula do dock e arco do quadro sem gerar
       scroll horizontal visível.
 - [x] BlurText do hero e da linha editorial renderiza e revela no scroll.
+- [x] Instrument Serif aplicada na oferta, nos títulos de seção, na linha
+      editorial e na capitular; wordmark, números e nomes das tiragens seguem
+      em Anton.
+- [x] 320/390@200%: títulos em Instrument sem overflow; oferta em duas linhas;
+      “Guardar o que passa.” quebra em duas linhas centradas a 390px.
 - [x] `npm run build` (tsc + Vite) passando.
 - [x] Desktop 1280: `.works-roll` intacto, contador `01 / 03` preservado.
 - [x] Console sem erros ou warnings no fluxo da fita.
@@ -305,6 +311,26 @@ Apple:
 - O BlurText usa um `<p>`; por isso não foi aplicado dentro do `<h1>`.
 - Testar no Safari real: texto sem salto e animação sem atraso perceptível.
 
+### 5.14 Instrument Serif — o acento editorial
+
+- Aprovada em 13/12/2026 na prova `design/tipografia-canvas.html` (direção B),
+  com escopo **acentos + títulos**. Entra na oferta, nos títulos de seção, na
+  linha editorial e na capitular do Sobre; não entra no corpo, nos dados nem
+  no wordmark.
+- Auto-hospedada em `site/public/fonts/` (normal e itálico, subset latin,
+  ~21 kB cada). O itálico real é usado só em “Guardar o que passa.”; nada de
+  oblique sintético.
+- O wordmark, os números de processo, os nomes das tiragens e o cartão de
+  contato continuam em Anton. Familjen e Spline não mudaram.
+- Os títulos perderam a caixa alta e o tracking do Anton; no mobile usam
+  `min()` com `vw` para caber a 320px e a 200% de texto.
+- A oferta quebra em “Um material.” / “Três formatos.” (`max-width` em `ch`);
+  a linha editorial quebra em duas linhas centralizadas a 390px.
+- Custo: dois arquivos de fonte (~43 kB no total), sem JS adicional. A fonte
+  só é baixada porque esses textos existem na primeira tela.
+- Pendente de aparelho: conferir se o traço fino não “desaparece” com brilho
+  alto e se o itálico mantém a leitura no Safari.
+
 ---
 
 ## 6. Pendências priorizadas para o passe Apple
@@ -386,23 +412,27 @@ Apple:
 - Testes em 390/360/320, resize, teclado, 200% em 390 e build.
 - Documentadas as dificuldades Apple e a matriz de suporte acima.
 
-### 13/12/2026 — formas suaves + BlurText
+### 13/12/2026 — formas suaves + BlurText + Instrument Serif
 
 - Adicionados arcos finos no hero e atrás do quadro de trabalho, traço dourado
   desenhado sob a oferta, pílulas em metadados/seletor/selos, cartão de contato
   com canto assimétrico e dock mobile em cápsula de papel.
 - **BlurText** (React Bits + `motion`) no hero e em “Guardar o que passa.”.
-- 200% em 320px: eliminado o overflow do dock e do cabeçalho; nomes da fita e
-  fontes de navegação limitados por `vw`.
+- **Instrument Serif** aprovada na prova tipográfica (direção B) e aplicada na
+  oferta, nos títulos, na linha editorial e na capitular; Anton preservado no
+  wordmark, nos números e nos nomes das tiragens.
+- 200% em 320px: sem overflow; títulos e oferta limitados por `vw`, linha
+  editorial quebra em duas linhas.
 - Carretel continua centralizando: 390 → 02/03 com diferença 0px; 320 com o
   quadro 01 ativo recentraliza em 55.
 - Desktop 1280 sem overflow horizontal; `.works-roll` e contador preservados.
 - Build (`tsc --noEmit` + Vite) passando; console sem erros novos.
-- Custo registrado: `motion` no bundle principal (+~44 kB gzip). Reavaliar em
-  aparelho real.
+- Custo registrado: `motion` no bundle principal (+~44 kB gzip) e ~43 kB de
+  fontes da Instrument. Reavaliar em aparelho real.
 
 ### Pendente de registro
 
 - Teste em aparelho real.
 - Decisão sobre piso iOS e fallback de `color-mix()`.
-- Validar o BlurText e a leitura do dock a 200% em iPhone/Safari.
+- Validar o BlurText, a Instrument Serif e a leitura do dock a 200% em
+  iPhone/Safari.

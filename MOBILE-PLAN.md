@@ -8,7 +8,9 @@
 > Por isso a CTA primária usa o Instagram, que já existe. As Fases 0 e 1 estão
 > implementadas; a Fase 2 entrou inteira (toque, leitura, composição, performance
 > e a fita selecionável do mobile, agora com carretel dinâmico). O passe de
-> 13/12 adicionou formas suaves e BlurText (React Bits). A Fase 3 depende do
+> 13/12 adicionou formas suaves, BlurText (React Bits) e a Instrument Serif
+> aprovada para oferta, títulos e linha editorial (Anton preservado no wordmark
+> e nos números). A Fase 3 depende do
 > acervo real (reel e vídeos). A ordem mobile escolhida foi a **A** (Trabalhos
 > antes de Sobre), com a ordem do desktop preservada. As dificuldades de
 > iOS/Safari e a matriz de suporte estão em `MOBILE-NOTES.md`.
@@ -301,6 +303,7 @@ Implementado neste passe:
 - [x] Carretel dinâmico: ele mede o centro do quadro ativo e para centralizado acima dele, junto com a janela dourada; o contador `01 / 03` saiu do mobile (desktop preservado).
 - [x] Formas suaves: arcos finos no hero e atrás do quadro, traço dourado sob a oferta, pílulas de metadados/seletor/selos e dock mobile em cápsula.
 - [x] BlurText (React Bits + `motion`) no hero e na linha editorial; movimento reduzido respeitado.
+- [x] Instrument Serif (direção B da prova tipográfica) na oferta, nos títulos de seção, na linha editorial e na capitular; Anton preservado no wordmark, nos números e nos nomes das tiragens.
 - [x] 200% de texto em 320px mitigado: dock, cabeçalho de Trabalhos e nomes da fita limitados por `vw`, sem overflow horizontal.
 - [x] 3D sob toque no mobile/ponteiro coarse; dpr limitado, render pausado fora da viewport, sem parallax de ponteiro.
 - [x] Fotos responsivas em JPG + WebP (480/900/1200) com `srcset`, `sizes`, dimensões e script de geração.
@@ -310,9 +313,9 @@ Implementado neste passe:
 
 Ainda pendente:
 
-- [ ] Validação em aparelho real (iPhone/Safari e Android intermediário) e com 200% de zoom; conferir o BlurText e a leitura do dock.
+- [ ] Validação em aparelho real (iPhone/Safari e Android intermediário) e com 200% de zoom; conferir o BlurText, a Instrument Serif e a leitura do dock.
 - [ ] Frente Apple/iOS: decidir piso de suporte e tratar `color-mix()` (iOS < 16.2), safe areas laterais, `<dialog>`/scroll do fundo e HEIC. O 200% em 320px foi mitigado por `vw`, mas precisa de validação real. Detalhes e matriz em `MOBILE-NOTES.md`.
-- [ ] Medir o custo do `motion`/BlurText (~44 kB gzip no bundle principal) e do blur no iPhone; se pesar, migrar para `LazyMotion`/`m` ou reveal de CSS.
+- [ ] Medir o custo do `motion`/BlurText (~44 kB gzip no bundle principal), da Instrument Serif (~43 kB de fonte) e do blur no iPhone; se pesar, migrar para `LazyMotion`/`m` ou reveal de CSS.
 - [ ] Fase 3: reel, vídeos verticais, player real e cases.
 - [ ] Decidir se o texto "Sobre" continua depois dos trabalhos ou se vira um teaser (a ordem atual é a opção A).
 

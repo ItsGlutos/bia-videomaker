@@ -26,7 +26,7 @@ npm start          # serve dist/ em http://127.0.0.1:3000
 ```
 site/
 ├─ public/
-│  ├─ fonts/            Anton, Familjen Grotesk e Spline Sans Mono (auto-hospedadas)
+│  ├─ fonts/            Anton, Instrument Serif, Familjen Grotesk e Spline Sans Mono (auto-hospedadas)
 │  ├─ stills/           três quadros de demonstração (SVG) das tiragens
 │  └─ favicon.svg
 ├─ scripts/
@@ -171,9 +171,18 @@ Abra `http://localhost:5173/?slots=1` para ver todos os slots com contorno e eti
 - Movimento reduzido desliga transições; no desktop, troca o rolo pela lista empilhada, e no mobile mantém a fita sem animação.
 - No mobile, o grão fixo e o blur do masthead são desligados para reduzir custo de composição.
 
-## Formas e movimento
+## Formas, tipografia e movimento
 
-O sistema gráfico ganhou uma camada mais macia sem trocar a tipografia:
+O sistema gráfico ganhou uma camada mais macia e, em 13/12/2026, um acento
+editorial aprovado na prova `design/tipografia-canvas.html`:
+
+- **Instrument Serif** na oferta, nos títulos de seção e na linha “Guardar o
+  que passa.”; o itálico é usado só na linha editorial.
+- Anton permanece no wordmark, nos números de processo, nos nomes das tiragens
+  e no cartão de contato — a serifa entra como voz, não como nova identidade.
+- Familjen Grotesk e Spline Sans Mono continuam no corpo e nos dados.
+
+A camada macia veio antes da troca tipográfica:
 
 - arcos finos de “camarim” no hero e atrás dos quadros de trabalho;
 - traço dourado desenhado à mão sob a oferta;
@@ -184,10 +193,11 @@ O sistema gráfico ganhou uma camada mais macia sem trocar a tipografia:
 O hero e a linha “Guardar o que passa.” usam **BlurText** (React Bits, via
 `motion`) para uma revelação de foco suave. O componente e o CSS global
 respeitam `prefers-reduced-motion`. O custo é conhecido: `motion` adiciona
-~44 kB gzip ao bundle principal.
+~44 kB gzip ao bundle principal; a Instrument Serif acrescenta dois arquivos
+woff2 de ~21 kB cada (normal e itálico).
 
 ## Direção
 
-- **Tipografia:** Anton (display), Familjen Grotesk (texto), Spline Sans Mono (dados de registro).
+- **Tipografia:** Anton (wordmark e números), Instrument Serif (oferta, títulos e linha editorial), Familjen Grotesk (texto), Spline Sans Mono (dados de registro).
 - **Cor:** tokens de `../design-tokens/tokens.css`, forçados no tema claro (`data-theme="light"`).
 - **Imagens:** SVG com textura de grão e sobreposição `multiply`; sem fotos de banco.
