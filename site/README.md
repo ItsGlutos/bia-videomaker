@@ -113,14 +113,18 @@ da seção explica o estado.
 
 O rolo só monta em telas com mais de 900px e sem `prefers-reduced-motion`. Abaixo
 disso, a seção vira uma **fita selecionável**: os três quadros (Batismo,
-Casamento, Mega Help) ficam visíveis na faixa perfurada; ao tocar em um deles, a
-janela dourada desliza até o quadro, o carretel gira no mesmo sentido e só o
-projeto escolhido aparece abaixo. Tocar em outro quadro faz o caminho inverso,
-com a mesma animação. A fita também responde às setas, Home e End, e não exige
-scroll entre as tiragens.
+Casamento, Mega Help) ficam visíveis na faixa perfurada; ao tocar em um deles, o
+carretel desliza e para **centralizado sobre o quadro ativo**, a janela dourada
+acompanha na mesma animação e só o projeto escolhido aparece abaixo. Tocar em
+outro quadro faz o caminho inverso. A fita também responde às setas, Home e End,
+e não exige scroll entre as tiragens. O contador `01 / 03` existe apenas no
+desktop.
 
 Com movimento reduzido no desktop, a lista empilhada continua como alternativa
 ao rolo; no mobile, a fita funciona sem as animações.
+
+Decisões de mobile e as dificuldades de iOS/Safari estão em
+[`../MOBILE-NOTES.md`](../MOBILE-NOTES.md).
 
 Para conferir o rolo no lugar, role a seção "Tiragens" em
 `http://localhost:5173`; os quadros também são botões e levam ao projeto

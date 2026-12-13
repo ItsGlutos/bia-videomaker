@@ -7,9 +7,10 @@
 > **Status (12/12/2026):** o protótipo segue sem WhatsApp — decisão de produto.
 > Por isso a CTA primária usa o Instagram, que já existe. As Fases 0 e 1 estão
 > implementadas; a Fase 2 entrou inteira (toque, leitura, composição, performance
-> e a fita selecionável do mobile). A Fase 3 depende do acervo real (reel e
-> vídeos). A ordem mobile escolhida foi a **A** (Trabalhos antes de Sobre), com a
-> ordem do desktop preservada.
+> e a fita selecionável do mobile, agora com carretel dinâmico). A Fase 3 depende
+> do acervo real (reel e vídeos). A ordem mobile escolhida foi a **A** (Trabalhos
+> antes de Sobre), com a ordem do desktop preservada. As dificuldades de
+> iOS/Safari e a matriz de suporte estão em `MOBILE-NOTES.md`.
 
 ---
 
@@ -296,6 +297,7 @@ Implementado neste passe:
 - [x] Barra de polegar com Trabalhos / Menu / Falar, folha de seções com `<dialog>` e `safe-area-inset-bottom`.
 - [x] Palco fixo 4:3 no seletor de formato; zero deslocamento ao alternar 16:9, 1:1 e 9:16.
 - [x] Fita selecionável no mobile: Batismo / Casamento / Mega Help visíveis na faixa perfurada; a janela dourada desliza até o quadro, o carretel gira e só o projeto ativo é renderizado (página caiu de ~8.900px para ~7.300px).
+- [x] Carretel dinâmico: ele mede o centro do quadro ativo e para centralizado acima dele, junto com a janela dourada; o contador `01 / 03` saiu do mobile (desktop preservado).
 - [x] 3D sob toque no mobile/ponteiro coarse; dpr limitado, render pausado fora da viewport, sem parallax de ponteiro.
 - [x] Fotos responsivas em JPG + WebP (480/900/1200) com `srcset`, `sizes`, dimensões e script de geração.
 - [x] Alvos de toque de 44px, piso de 11px para metadados, viewport com `viewport-fit=cover`, diálogo com `dvh`.
@@ -305,6 +307,7 @@ Implementado neste passe:
 Ainda pendente:
 
 - [ ] Validação em aparelho real (iPhone/Safari e Android intermediário) e com 200% de zoom.
+- [ ] Frente Apple/iOS: decidir piso de suporte e tratar `color-mix()` (iOS < 16.2), safe areas laterais, 200% em 320px, `<dialog>`/scroll do fundo e HEIC. Detalhes e matriz em `MOBILE-NOTES.md`.
 - [ ] Fase 3: reel, vídeos verticais, player real e cases.
 - [ ] Decidir se o texto "Sobre" continua depois dos trabalhos ou se vira um teaser (a ordem atual é a opção A).
 

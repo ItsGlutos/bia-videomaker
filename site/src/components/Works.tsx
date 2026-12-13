@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -661,18 +662,49 @@ function WorksStack({
 }
 
 /**
- * Seletor mobile: a fita é o próprio menu. Cada quadro leva a uma tiragem,
- * a janela dourada desliza até o quadro escolhido e o carretel gira no mesmo
- * sentido — para frente ou para trás.
+ * Seletor mobile: a fita é o próprio menu. Cada quadro leva a uma tiragem;
+ * o carretel viaja até ficar centralizado sobre o quadro ativo, a janela
+ * dourada acompanha e o carretel gira no mesmo sentido.
  */
 function WorksReel({ onPlay }: { onPlay: (work: Work) => void }) {
   const [active, setActive] = useState(0);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectorRef = useRef<HTMLDivElement>(null);
   const { formatOf, setFormat } = useFormats();
   const work = works[active];
   const format = formatOf(work);
-  const total = String(works.length).padStart(2, "0");
+
+  // O carretel não usa porcentagem fixa: mede o centro real do quadro ativo
+  // e desloca por transform, o que continua barato no compositor.
+  useLayoutEffect(() => {
+    const selector = selectorRef.current;
+    const tab = tabRefs.current[active];
+    if (!selector || !tab) return;
+
+    const place = () => {
+      const box = selector.getBoundingClientRect();
+      const frame = tab.getBoundingClientRect();
+      const art = selector.querySelector<HTMLElement>(".reel-selector-art");
+      const half = (art?.offsetWidth ?? 56) / 2;
+      selector.style.setProperty(
+        "--reel-x",
+        `${frame.left + frame.width / 2 - box.left - half}px`,
+      );
+    };
+
+    place();
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(place)
+        : null;
+    observer?.observe(selector);
+    window.addEventListener("resize", place);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [active]);
 
   const select = (next: number) => {
     if (next === active) return;
@@ -700,7 +732,7 @@ function WorksReel({ onPlay }: { onPlay: (work: Work) => void }) {
 
   return (
     <div className="works-reel">
-      <div className="reel-selector">
+      <div className="reel-selector" ref={selectorRef}>
         <span className="reel-selector-art" aria-hidden="true">
           <span
             className="reel-index-spin"
@@ -709,9 +741,6 @@ function WorksReel({ onPlay }: { onPlay: (work: Work) => void }) {
             <ReelArt compact />
           </span>
         </span>
-        <p className="reel-position mono" aria-hidden="true">
-          <span>{pad(active)}</span> / {total}
-        </p>
 
         <div
           className="reel-tape"
