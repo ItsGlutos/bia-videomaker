@@ -2276,6 +2276,56 @@ img {
 }
 
 /* --------------------------------------------------------------------------
+   Transição de estrela (Sobre → Pós-produção) — troca de slide congelada:
+   o wrapper é só a faixa de rolagem; a estrela vive numa camada fixa.
+   -------------------------------------------------------------------------- */
+
+.star-transition {
+  --star-gap: 75svh;
+  position: relative;
+  height: var(--star-gap);
+  background: var(--paper);
+}
+
+.star-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  display: block;
+  color: var(--gold-500);
+  opacity: 0;
+  transform-origin: center;
+  transform: translate3d(calc(50vw - 32px), calc(50vh - 32px), 0) rotate(-18deg);
+}
+
+.star-transition--static {
+  --star-gap: clamp(160px, 26svh, 240px);
+  height: var(--star-gap);
+  overflow: hidden;
+}
+
+.star-static {
+  position: absolute;
+  left: 6%;
+  bottom: -30%;
+  width: clamp(140px, 26vmin, 220px);
+  height: clamp(140px, 26vmin, 220px);
+  display: block;
+  color: var(--gold-500);
+  transform: rotate(-12deg);
+}
+
+/* --------------------------------------------------------------------------
    Pós-produção
    -------------------------------------------------------------------------- */
 
@@ -2755,6 +2805,10 @@ html[data-slots="1"] .motion-slot-tag {
 }
 
 @media (max-width: 760px) {
+  .star-transition:not(.star-transition--static) {
+    --star-gap: 65svh;
+  }
+
   .masthead-nav {
     display: none;
   }

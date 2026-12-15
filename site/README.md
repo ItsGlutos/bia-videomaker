@@ -138,9 +138,8 @@ correspondente.
 
 ### Ordem e navegação no mobile
 
-Abaixo de 760px, a ordem das seções muda para colocar o trabalho antes da
-biografia: Abertura → Trabalhos → Sobre → Pós → Processo → Contato. A ordem do
-desktop continua Abertura → Sobre → Pós → Trabalhos → Processo → Contato.
+A ordem das seções é a mesma no desktop e no mobile: Abertura → Sobre → Pós →
+Trabalhos → Processo → Contato. A navegação mobile acompanha essa ordem.
 
 Uma cápsula fixa no rodapé (`MobileDock`) oferece **Trabalhos**, **Menu** (folha
 com as cinco seções) e **Falar** (canal de contato real). Ela some quando um

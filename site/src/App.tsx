@@ -10,6 +10,7 @@ import { Opening } from "./components/Opening";
 import { Works } from "./components/Works";
 import { Process } from "./components/Process";
 import { About } from "./components/About";
+import { StarTransition } from "./components/StarTransition";
 import { PostProduction } from "./components/PostProduction";
 import { Contact } from "./components/Contact";
 
@@ -27,26 +28,17 @@ export default function App() {
 
   return (
     <>
-      <a className="skip-link" href="#trabalhos">
-        Ir para os trabalhos
+      <a className="skip-link" href="#sobre">
+        Ir para o conteúdo
       </a>
       <Masthead />
       <MobileDock />
       <main>
         <Opening />
-        {narrow ? (
-          <>
-            <Works />
-            <About />
-            <PostProduction />
-          </>
-        ) : (
-          <>
-            <About />
-            <PostProduction />
-            <Works />
-          </>
-        )}
+        <About />
+        <StarTransition />
+        <PostProduction />
+        <Works />
         <Process />
         <Contact />
       </main>

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { contactHref, contactLabel, nav, site } from "../content";
 
-/* Ordem mobile: o trabalho vem primeiro, acompanhando a ordem das seções. */
-const MOBILE_ORDER = ["#trabalhos", "#sobre", "#pos", "#processo", "#contato"];
+/* Ordem mobile: o sobre vem primeiro, acompanhando a ordem das seções. */
+const MOBILE_ORDER = ["#sobre", "#pos", "#trabalhos", "#processo", "#contato"];
 
 const menuItems = MOBILE_ORDER.flatMap((href) => {
   const item = nav.find((entry) => entry.href === href);
@@ -37,8 +37,8 @@ export function MobileDock() {
   return (
     <>
       <nav className="mobile-dock" aria-label="Navegação rápida">
-        <a className="dock-link" href="#trabalhos">
-          Trabalhos
+        <a className="dock-link" href="#sobre">
+          Sobre
         </a>
         <button
           type="button"
