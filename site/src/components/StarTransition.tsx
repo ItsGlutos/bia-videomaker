@@ -15,10 +15,15 @@ const COVER_MARGIN = 1.06;
 /* Px de rolagem em que a estrela entra; antes disso ela ainda está invisível. */
 const ENTER_DISTANCE = 110;
 
-/* A dissolução ocupa o fim da janela, com a próxima seção já parada no topo. */
-const FADE_RATIO = 0.2;
-const FADE_MIN = 140;
-const FADE_MAX = 260;
+/* A janela começa quando o fim do Sobre está a esta fração da tela acima da
+   borda de baixo — a estrela cresce enquanto o último trecho do Sobre sai. */
+const START_VIEW = 0.6;
+
+/* A dissolução ocupa a maior parte da faixa congelada e termina exatamente
+   quando a Pós encosta no topo, então o amarelo some devagar em vez de piscar. */
+const FADE_SHARE = 0.82;
+const FADE_MIN = 220;
+const FADE_MAX = 720;
 
 /* Constante de tempo (s) com que o desenho acompanha o scroll. O atraso curto
    transforma saltos de roda/touch em uma taxa de quadros constante. */
@@ -50,11 +55,11 @@ const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 /**
  * Transição Sobre → Pós-produção no estilo da troca de slide com estrela do
- * PowerPoint. A janela começa quando a última tela do Sobre fecha o viewport:
- * a estrela amarela cresce do centro e cobre a seção até o Sobre sair pelo
- * topo. Daí até a Pós-produção encostar no topo, a tela fica congelada em
- * amarelo. A dissolução só acontece no fim, com a próxima seção já no lugar —
- * sem sensação de descida de página e sem revelação em movimento.
+ * PowerPoint. A janela começa no último trecho do Sobre: a estrela amarela
+ * cresce do centro e cobre a seção até o Sobre sair pelo topo. Daí até a
+ * Pós-produção encostar no topo, a tela fica congelada em amarelo e é nessa
+ * faixa curta que o amarelo se dissolve, devagar, com a próxima seção já no
+ * lugar — sem sensação de descida de página e sem revelação em movimento.
  *
  * O desenho é scrub de scroll, mas não copia o scroll quadro a quadro: um
  * loop de rAF persegue o progresso com suavização exponencial e redesenha a
@@ -81,6 +86,7 @@ export function StarTransition() {
     let target = 0;
     let current = 0;
     let live = false;
+    let pending = false;
     let ready = false;
     let pixelRatio = 1;
 
@@ -101,6 +107,14 @@ export function StarTransition() {
       // O grão fixo fica invisível sob a estrela e, se continuar compondo,
       // derruba a taxa de quadros do canvas em telas de 60/120 Hz.
       document.documentElement.classList.toggle("star-live", next);
+    };
+
+    // Enquanto a estrela cresce, a Pós não pode aparecer no rodapé: ela só
+    // entra em cena quando o amarelo já cobre a tela inteira.
+    const setPending = (next: boolean) => {
+      if (pending === next) return;
+      pending = next;
+      document.documentElement.classList.toggle("star-pending", next);
     };
 
     const resizeCanvas = (vw: number, vh: number) => {
@@ -138,6 +152,7 @@ export function StarTransition() {
 
       canvas.style.opacity = opacity.toFixed(3);
       setLive(on);
+      setPending(on && p < coverP);
 
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
@@ -188,9 +203,12 @@ export function StarTransition() {
       const aboutEnd = about.getBoundingClientRect().bottom + scroll;
       const postTop = post.getBoundingClientRect().top + scroll;
 
-      const start = aboutEnd - vh;
+      const growSpan = vh * START_VIEW;
+      const start = aboutEnd - growSpan;
       const end = postTop;
       const travel = Math.max(1, end - start);
+      // Faixa congelada entre o Sobre sair pelo topo e a Pós encostar no topo.
+      const frozenSpan = Math.max(0, end - aboutEnd);
 
       geometry = {
         start,
@@ -198,9 +216,14 @@ export function StarTransition() {
         travel,
         vw,
         vh,
-        // Cobertura total exatamente quando o Sobre sai pelo topo (aboutEnd).
-        coverP: clamp(vh / travel, 0.3, 0.8),
-        fadeDistance: clamp(vh * FADE_RATIO, FADE_MIN, FADE_MAX),
+        // Cobertura total quando o Sobre termina de sair pelo topo (aboutEnd).
+        coverP: clamp(growSpan / travel, 0.3, 0.8),
+        // A faixa congelada vira o tempo da dissolução, sem começar antes da
+        // cobertura total.
+        fadeDistance: Math.min(
+          frozenSpan,
+          clamp(frozenSpan * FADE_SHARE, FADE_MIN, FADE_MAX),
+        ),
       };
       resizeCanvas(vw, vh);
 
@@ -245,7 +268,7 @@ export function StarTransition() {
       window.removeEventListener("resize", sync);
       observer?.disconnect();
       if (frame) cancelAnimationFrame(frame);
-      document.documentElement.classList.remove("star-live");
+      document.documentElement.classList.remove("star-live", "star-pending");
     };
   }, [reduced]);
 

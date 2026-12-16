@@ -2262,7 +2262,7 @@ img {
    -------------------------------------------------------------------------- */
 
 .star-transition {
-  --star-gap: 75svh;
+  --star-gap: 42svh;
   position: relative;
   height: var(--star-gap);
   background: var(--paper);
@@ -2296,6 +2296,12 @@ img {
    do amarelo e, se continuar ativo, força o navegador a recompor a tela toda
    a cada quadro, derrubando a taxa de atualização da transição. */
 html.star-live body::after {
+  visibility: hidden;
+}
+
+/* Enquanto a estrela ainda cresce, a Pós-produção fica fora de cena para não
+   espiar pelo rodapé; ela reaparece já sob o amarelo, antes da dissolução. */
+html.star-pending #pos {
   visibility: hidden;
 }
 
@@ -2797,7 +2803,7 @@ html[data-slots="1"] .motion-slot-tag {
 
 @media (max-width: 760px) {
   .star-transition:not(.star-transition--static) {
-    --star-gap: 65svh;
+    --star-gap: 38svh;
   }
 
   .masthead-nav {
