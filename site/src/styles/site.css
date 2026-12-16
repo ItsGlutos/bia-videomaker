@@ -2276,17 +2276,27 @@ img {
   pointer-events: none;
 }
 
-.star {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 64px;
-  height: 64px;
+.star-canvas {
   display: block;
+  width: 100%;
+  height: 100%;
   color: var(--gold-500);
   opacity: 0;
-  transform-origin: center;
-  transform: translate3d(calc(50vw - 32px), calc(50vh - 32px), 0) rotate(-18deg);
+  visibility: hidden;
+}
+
+/* O JS liga esta classe só enquanto a estrela está em cena; a estrela é
+   vetorial e redesenhada no canvas em resolução de tela, sem layout por frame. */
+.star-canvas.is-live {
+  visibility: visible;
+  will-change: opacity;
+}
+
+/* Durante a estrela, o grão fixo sai da composição: ele fica escondido atrás
+   do amarelo e, se continuar ativo, força o navegador a recompor a tela toda
+   a cada quadro, derrubando a taxa de atualização da transição. */
+html.star-live body::after {
+  visibility: hidden;
 }
 
 .star-transition--static {
