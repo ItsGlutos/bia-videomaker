@@ -26,15 +26,15 @@ const MAX_CANVAS_PIXELS = 8_000_000;
    Sobre (a navegação precisa passar direto para a seção escolhida). */
 const ANCHOR_SKIP_MS = 1800;
 
-const SCROLL_KEYS = new Set([
-  "ArrowDown",
-  "ArrowUp",
-  "PageDown",
-  "PageUp",
-  "Home",
-  "End",
-  " ",
-]);
+/* Margem em px que o usuário precisa subir para o prompt se desfazer. */
+const RELEASE_UP_PX = 8;
+
+/* Carência inicial para a restauração de scroll do navegador não acionar o prompt. */
+const STARTUP_GRACE_MS = 350;
+
+/* Teclas que empurram a página para baixo: bloqueadas enquanto o prompt está
+   ativo. As de subir (ArrowUp, PageUp, Home, Shift+Espaço) continuam livres. */
+const DOWN_KEYS = new Set(["ArrowDown", "PageDown", "End", " "]);
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -57,11 +57,15 @@ type Phase = "idle" | "prompt" | "morph";
 
 /**
  * Transição Sobre → Pós-produção em estilo de morph, sem rolagem:
- * ao chegar ao fim do Sobre a rolagem é travada e um botão "Continuar"
- * aparece. O clique dispara a estrela: ela cresce do centro até cobrir a tela
- * enquanto o Sobre permanece parado, a página salta para a Pós-produção por
- * baixo do amarelo, e a estrela se dissolve revelando a nova seção já no
- * lugar. Só então a rolagem é liberada — a troca não tem sensação de descida.
+ * ao chegar ao fim do Sobre, o avanço para baixo é bloqueado (subir continua
+ * livre) e um botão "Continuar" aparece. O clique dispara a estrela: ela cresce
+ * do centro até cobrir a tela enquanto o Sobre permanece parado, a página salta
+ * para a Pós-produção por baixo do amarelo, e a estrela se dissolve revelando a
+ * nova seção já no lugar. Só então a rolagem é liberada.
+ *
+ * Concluído o morph uma vez, ele não se repete nesta visita: dali em diante o
+ * fim do Sobre rola normalmente para a Pós-produção (só recarregando o site o
+ * prompt volta).
  *
  * A estrela é vetorial, desenhada em um canvas do tamanho do viewport na
  * resolução da tela, com DPR limitado e teto de pixels.
@@ -95,9 +99,12 @@ export function StarTransition() {
     let live = false;
     let locked = false;
     let lockedY = 0;
+    let done = false;
+    let animating = false;
     let prevScroll = window.scrollY;
     let skipUntil = 0;
-    let animating = false;
+    let touchStartY: number | null = null;
+    const readyAt = performance.now() + STARTUP_GRACE_MS;
 
     const measure = () => {
       const about = wrap.previousElementSibling;
@@ -170,13 +177,6 @@ export function StarTransition() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
 
-    const unlock = () => {
-      if (!locked) return;
-      locked = false;
-      document.documentElement.classList.remove("star-lock");
-      prevScroll = window.scrollY;
-    };
-
     const lock = (y: number) => {
       locked = true;
       lockedY = y;
@@ -184,6 +184,16 @@ export function StarTransition() {
       jumpTo(y);
       prevScroll = y;
       setPhase("prompt");
+    };
+
+    // Fecha o prompt quando o usuário volta para cima; o avanço segue bloqueado
+    // só até ele subir, e volta a acionar se descer de novo ao fim do Sobre.
+    const dismissPrompt = () => {
+      if (!locked) return;
+      locked = false;
+      document.documentElement.classList.remove("star-lock");
+      setPhase("idle");
+      prevScroll = window.scrollY;
     };
 
     const runMorph = () => {
@@ -232,8 +242,11 @@ export function StarTransition() {
         } else {
           draw(1, 0, vw, vh);
           animating = false;
-          unlock();
+          locked = false;
+          done = true;
+          document.documentElement.classList.remove("star-lock");
           setPhase("idle");
+          prevScroll = window.scrollY;
         }
       };
 
@@ -243,22 +256,36 @@ export function StarTransition() {
     startRef.current = runMorph;
 
     const onScroll = () => {
-      if (animating) return;
-      if (locked) {
-        if (Math.abs(window.scrollY - lockedY) > 0.5) jumpTo(lockedY);
-        return;
-      }
-      if (phaseRef.current !== "idle") {
+      if (done) {
         prevScroll = window.scrollY;
         return;
       }
+      if (animating) {
+        if (Math.abs(window.scrollY - lockedY) > 0.5) jumpTo(lockedY);
+        return;
+      }
+      if (locked) {
+        const y = window.scrollY;
+        if (y > lockedY + 0.5) {
+          // Avanço para baixo continua bloqueado.
+          jumpTo(lockedY);
+          return;
+        }
+        if (y < lockedY - RELEASE_UP_PX) {
+          // Subir é livre: o usuário voltou, o prompt se desfaz.
+          dismissPrompt();
+          prevScroll = window.scrollY;
+          return;
+        }
+        prevScroll = y;
+        return;
+      }
       const scroll = window.scrollY;
-      if (performance.now() > skipUntil) {
+      if (performance.now() > readyAt && performance.now() > skipUntil) {
         const geo = measure();
         if (geo && geo.lockY > 0) {
           const target = geo.lockY;
-          const crossed =
-            scroll >= target - 1 && prevScroll < target - 1;
+          const crossed = scroll >= target - 1 && prevScroll < target - 1;
           // Saltos grandes (End, âncora) passam direto, sem travar no meio.
           if (crossed && scroll <= target + 80) {
             lock(target);
@@ -270,15 +297,37 @@ export function StarTransition() {
     };
 
     const onWheel = (event: WheelEvent) => {
-      if (locked) event.preventDefault();
+      if (event.ctrlKey) return;
+      if (animating) {
+        event.preventDefault();
+        return;
+      }
+      // Trava só o avanço: deltaY > 0 é rolar para baixo.
+      if (locked && event.deltaY > 0) event.preventDefault();
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY =
+        event.touches.length === 1 ? event.touches[0].clientY : null;
     };
 
     const onTouchMove = (event: TouchEvent) => {
-      if (locked) event.preventDefault();
+      if (animating) {
+        event.preventDefault();
+        return;
+      }
+      if (!locked || touchStartY === null) return;
+      const y = event.touches[0]?.clientY ?? touchStartY;
+      // Dedo subindo (y diminui) = rolar para baixo: bloqueado.
+      if (y < touchStartY) event.preventDefault();
+    };
+
+    const onTouchEnd = () => {
+      touchStartY = null;
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!locked) return;
+      if (!locked && !animating) return;
       const target = event.target as HTMLElement | null;
       if (
         (event.key === " " || event.key === "Enter") &&
@@ -286,36 +335,55 @@ export function StarTransition() {
       ) {
         return;
       }
-      if (SCROLL_KEYS.has(event.key)) event.preventDefault();
+      if (animating) {
+        // Durante o morph nenhuma tecla de rolagem mexe na página.
+        if (
+          DOWN_KEYS.has(event.key) ||
+          event.key === "ArrowUp" ||
+          event.key === "PageUp" ||
+          event.key === "Home"
+        ) {
+          event.preventDefault();
+        }
+        return;
+      }
+      // Prompt ativo: só as teclas que descem ficam bloqueadas.
+      if (event.key === " " && event.shiftKey) return;
+      if (DOWN_KEYS.has(event.key)) event.preventDefault();
     };
 
     const onClick = (event: MouseEvent) => {
+      if (animating) {
+        const target = event.target as Element | null;
+        if (target?.closest?.("a")) event.preventDefault();
+        return;
+      }
       const target = event.target as Element | null;
       const link = target?.closest?.('a[href^="#"]');
       if (!link) return;
-      if (animating) {
-        event.preventDefault();
-        return;
-      }
       skipUntil = performance.now() + ANCHOR_SKIP_MS;
-      if (locked) {
-        unlock();
-        setPhase("idle");
-      }
+      if (locked) dismissPrompt();
     };
 
     const onResize = () => {
       if (!locked) return;
       const geo = measure();
       if (geo) {
-        lockedY = clamp(lockedY, 0, document.documentElement.scrollHeight - geo.vh);
+        lockedY = clamp(
+          lockedY,
+          0,
+          document.documentElement.scrollHeight - geo.vh,
+        );
       }
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
+    window.addEventListener("touchcancel", onTouchEnd);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("click", onClick, true);
 
@@ -323,7 +391,10 @@ export function StarTransition() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("click", onClick, true);
       if (frame) cancelAnimationFrame(frame);
