@@ -2279,7 +2279,7 @@ img {
   display: block;
   width: 100%;
   height: 100%;
-  color: var(--gold-500);
+  color: var(--color-primary);
   opacity: 0;
   visibility: hidden;
 }
@@ -2323,9 +2323,11 @@ html.star-lock {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 16px 34px -20px rgb(25 18 16 / 0.65);
+  box-shadow: 0 16px 34px -20px rgb(var(--shadow-color) / 0.65);
   translate: -50% 0;
-  animation: star-continue-in 460ms var(--ease-out) both;
+  /* `backwards` (e não `both`) devolve o `translate` às regras de hover/active
+     quando a entrada termina. */
+  animation: star-continue-in 460ms var(--ease-out) backwards;
   transition:
     background var(--duration-fast) var(--ease-standard),
     translate var(--duration-fast) var(--ease-standard);
@@ -2374,7 +2376,7 @@ html.star-lock {
   width: clamp(140px, 26vmin, 220px);
   height: clamp(140px, 26vmin, 220px);
   display: block;
-  color: var(--gold-500);
+  color: var(--color-primary);
   transform: rotate(-12deg);
 }
 
@@ -2395,6 +2397,12 @@ html.star-lock {
   line-height: 1.02;
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* O título recebe foco programático ao fim do morph (contexto para leitor de
+   tela); não é um controle, então não ganha anel de foco. */
+.post-title:focus {
+  outline: none;
 }
 
 .post-lede {
