@@ -1316,6 +1316,15 @@ img {
   min-width: 0;
 }
 
+/* O arco decorativo de .work-media::before gira além da coluna e, no mobile,
+   empurrava a largura do documento alguns px (viewport de layout maior que o
+   visual, o que também desalinhava a geometria da transição de estrela). O
+   clip horizontal corta só o que passa da seção, sem criar caixa de rolagem
+   nem afetar position: sticky. */
+.works {
+  overflow-x: clip;
+}
+
 .reel-selector {
   position: relative;
   margin: 6px calc(var(--gutter) * -1) clamp(18px, 4vw, 28px);

@@ -199,8 +199,12 @@ export function StarTransition() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
 
+    // Com um diálogo modal aberto (menu mobile), a rolagem pertence ao diálogo:
+    // a trava do prompt não pode engolir o gesto dentro do sheet.
+    const hasModal = () => document.querySelector("dialog[open]") !== null;
+
     const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey) return;
+      if (event.ctrlKey || hasModal()) return;
       if (animating) {
         event.preventDefault();
         return;
@@ -215,6 +219,7 @@ export function StarTransition() {
     };
 
     const onTouchMove = (event: TouchEvent) => {
+      if (hasModal()) return;
       if (animating) {
         event.preventDefault();
         return;
@@ -231,6 +236,7 @@ export function StarTransition() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (!locked && !animating) return;
+      if (hasModal()) return;
       const target = event.target as HTMLElement | null;
       if (
         (event.key === " " || event.key === "Enter") &&
@@ -444,6 +450,25 @@ export function StarTransition() {
     window.addEventListener("resize", onResize);
     document.addEventListener("click", onClick, true);
 
+    // Recarregar com o navegador restaurando a rolagem no ponto de leitura do
+    // Sobre deve trazer o prompt de volta (sem exigir subir e descer de novo).
+    // Se a rolagem restaurada já estiver além da janela do Sobre, não trava.
+    const startupTimer = window.setTimeout(() => {
+      if (done || locked || animating) return;
+      const current = refreshGeometry();
+      if (!current || current.lockY <= 0) return;
+      const y = window.scrollY;
+      if (y >= current.lockY - 1 && y <= current.lockY + 80) {
+        lock(
+          clamp(
+            current.lockY,
+            0,
+            Math.max(0, document.documentElement.scrollHeight - current.vh),
+          ),
+        );
+      }
+    }, STARTUP_GRACE_MS + 250);
+
     const observer =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => {
@@ -465,6 +490,7 @@ export function StarTransition() {
       window.removeEventListener("resize", onResize);
       document.removeEventListener("click", onClick, true);
       detachBlockers();
+      window.clearTimeout(startupTimer);
       observer?.disconnect();
       if (frame) cancelAnimationFrame(frame);
       startRef.current = () => {};
