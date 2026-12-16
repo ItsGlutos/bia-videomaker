@@ -2258,14 +2258,13 @@ img {
 
 /* --------------------------------------------------------------------------
    Transição de estrela (Sobre → Pós-produção) — troca de slide congelada:
-   o wrapper é só a faixa de rolagem; a estrela vive numa camada fixa.
+   sem faixa reservada entre as seções; a janela é o último viewport do Sobre
+   e a estrela vive numa camada fixa.
    -------------------------------------------------------------------------- */
 
 .star-transition {
-  --star-gap: 42svh;
   position: relative;
-  height: var(--star-gap);
-  background: var(--paper);
+  height: 0;
 }
 
 .star-overlay {
@@ -2306,8 +2305,7 @@ html.star-pending #pos {
 }
 
 .star-transition--static {
-  --star-gap: clamp(160px, 26svh, 240px);
-  height: var(--star-gap);
+  height: clamp(160px, 26svh, 240px);
   overflow: hidden;
 }
 
@@ -2802,10 +2800,6 @@ html[data-slots="1"] .motion-slot-tag {
 }
 
 @media (max-width: 760px) {
-  .star-transition:not(.star-transition--static) {
-    --star-gap: 38svh;
-  }
-
   .masthead-nav {
     display: none;
   }

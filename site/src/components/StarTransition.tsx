@@ -15,15 +15,14 @@ const COVER_MARGIN = 1.06;
 /* Px de rolagem em que a estrela entra; antes disso ela ainda está invisível. */
 const ENTER_DISTANCE = 110;
 
-/* A janela começa quando o fim do Sobre está a esta fração da tela acima da
-   borda de baixo — a estrela cresce enquanto o último trecho do Sobre sai. */
-const START_VIEW = 0.6;
+/* A dissolução é por tempo, não por rolagem: a estrela segura a cobertura por
+   um instante e some devagar, com a Pós já parada no topo. */
+const FADE_HOLD_MS = 90;
+const FADE_MS = 820;
 
-/* A dissolução ocupa a maior parte da faixa congelada e termina exatamente
-   quando a Pós encosta no topo, então o amarelo some devagar em vez de piscar. */
-const FADE_SHARE = 0.82;
-const FADE_MIN = 220;
-const FADE_MAX = 720;
+/* Se a rolagem passar além disso (fração da tela) depois da cobertura, a
+   dissolução é encerrada na hora para o amarelo não perseguir o conteúdo. */
+const FADE_MAX_SCROLL = 0.6;
 
 /* Constante de tempo (s) com que o desenho acompanha o scroll. O atraso curto
    transforma saltos de roda/touch em uma taxa de quadros constante. */
@@ -42,8 +41,6 @@ interface Geometry {
   travel: number;
   vw: number;
   vh: number;
-  coverP: number;
-  fadeDistance: number;
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -55,16 +52,17 @@ const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
 /**
  * Transição Sobre → Pós-produção no estilo da troca de slide com estrela do
- * PowerPoint. A janela começa no último trecho do Sobre: a estrela amarela
- * cresce do centro e cobre a seção até o Sobre sair pelo topo. Daí até a
- * Pós-produção encostar no topo, a tela fica congelada em amarelo e é nessa
- * faixa curta que o amarelo se dissolve, devagar, com a próxima seção já no
- * lugar — sem sensação de descida de página e sem revelação em movimento.
+ * PowerPoint. Não existe faixa reservada entre as seções: a janela é o último
+ * viewport do Sobre (do fim do Sobre encostar na borda de baixo até ele sair
+ * pelo topo), exatamente a rolagem natural entre uma seção e outra.
  *
- * O desenho é scrub de scroll, mas não copia o scroll quadro a quadro: um
- * loop de rAF persegue o progresso com suavização exponencial e redesenha a
- * estrela em um canvas do tamanho do viewport. Assim o traço continua vetorial
- * e nítido em qualquer escala, sem animar width/height nem recalcular layout.
+ * Durante essa tela a estrela amarela cresce do centro até cobrir tudo,
+ * enquanto a Pós-produção fica fora de cena. Ao cobrir, a Pós já está no topo
+ * e a estrela se dissolve por tempo (não por rolagem), revelando a seção
+ * parada no lugar. Rolar de volta desfaz tudo de forma simétrica.
+ *
+ * O desenho é vetorial em um canvas do tamanho do viewport, com suavização
+ * exponencial do progresso para o traço acompanhar o scroll sem degraus.
  */
 export function StarTransition() {
   const reduced = usePrefersReducedMotion();
@@ -85,6 +83,7 @@ export function StarTransition() {
     let lastTime = 0;
     let target = 0;
     let current = 0;
+    let dismissStart: number | null = null;
     let live = false;
     let pending = false;
     let ready = false;
@@ -96,8 +95,6 @@ export function StarTransition() {
       travel: 1,
       vw: 0,
       vh: 0,
-      coverP: 0.5,
-      fadeDistance: FADE_MIN,
     };
 
     const setLive = (next: boolean) => {
@@ -130,29 +127,24 @@ export function StarTransition() {
       }
     };
 
-    const render = (p: number) => {
-      const { travel, vw, vh, coverP, fadeDistance } = geometry;
+    const enterOpacity = (p: number) =>
+      easeInOutSine(clamp((p * geometry.travel) / ENTER_DISTANCE, 0, 1));
+
+    const render = (p: number, opacity: number) => {
+      const { vw, vh } = geometry;
 
       const base = Math.max(vw, vh) * 0.42;
       const small = base * 0.14;
       const big = ((Math.hypot(vw, vh) / 2) / APOTHEM_RATIO) * COVER_MARGIN;
 
-      const grow = easeInOutSine(clamp(p / coverP, 0, 1));
+      const grow = easeInOutSine(clamp(p, 0, 1));
       const size = lerp(small, big, grow);
-      const rotation = lerp(-18, 54, clamp(p / (coverP + 0.1), 0, 1));
+      const rotation = lerp(-18, 54, clamp(p / 1.1, 0, 1));
 
-      const enter = easeInOutSine(
-        clamp((p * travel) / ENTER_DISTANCE, 0, 1),
-      );
-      const dissolve = easeInOutSine(
-        clamp(((1 - p) * travel) / fadeDistance, 0, 1),
-      );
-      const opacity = Math.min(enter, dissolve);
       const on = opacity > 0.001;
-
       canvas.style.opacity = opacity.toFixed(3);
       setLive(on);
-      setPending(on && p < coverP);
+      setPending(on && p < 0.9995);
 
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
@@ -175,15 +167,46 @@ export function StarTransition() {
       lastTime = now;
 
       const remaining = target - current;
-      if (Math.abs(remaining) <= SNAP) {
+      let settling = Math.abs(remaining) > SNAP;
+      if (settling) {
+        current += remaining * (1 - Math.exp(-dt / FOLLOW_TAU));
+      } else {
         current = target;
-        render(current);
-        return;
       }
 
-      current += remaining * (1 - Math.exp(-dt / FOLLOW_TAU));
-      render(current);
-      frame = requestAnimationFrame(step);
+      const scroll = window.scrollY;
+      // O scroll pode parar 1px antes do fim por arredondamento de fração.
+      const reachedEnd = scroll >= geometry.end - 1;
+      let opacity: number;
+      let keepGoing = settling;
+
+      if (reachedEnd) {
+        // A rolagem chegou ao fim da janela: a estrela precisa estar cobrindo
+        // tudo antes de o relógio da dissolução começar.
+        if (Math.abs(1 - current) > 0.0008) {
+          opacity = 1;
+          keepGoing = true;
+        } else {
+          current = 1;
+          if (dismissStart === null) dismissStart = now;
+          const elapsed = now - dismissStart;
+          if (scroll > geometry.end + geometry.vh * FADE_MAX_SCROLL) {
+            opacity = 0;
+            dismissStart = null;
+            keepGoing = false;
+          } else {
+            const t = clamp((elapsed - FADE_HOLD_MS) / FADE_MS, 0, 1);
+            opacity = 1 - easeInOutSine(t);
+            keepGoing = t < 1;
+          }
+        }
+      } else {
+        dismissStart = null;
+        opacity = enterOpacity(current);
+      }
+
+      render(current, opacity);
+      if (keepGoing) frame = requestAnimationFrame(step);
     };
 
     const wake = () => {
@@ -203,49 +226,39 @@ export function StarTransition() {
       const aboutEnd = about.getBoundingClientRect().bottom + scroll;
       const postTop = post.getBoundingClientRect().top + scroll;
 
-      const growSpan = vh * START_VIEW;
-      const start = aboutEnd - growSpan;
-      const end = postTop;
+      // A janela é o último viewport do Sobre, sem faixa extra entre seções.
+      // O fim usa o mesmo offset do scroll-padding dos links de navegação:
+      // clicar em "Pós-produção" cai exatamente no fim da janela.
+      const padTop =
+        parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0;
+      const end = Math.max(aboutEnd, postTop) - padTop;
+      const start = aboutEnd - vh;
       const travel = Math.max(1, end - start);
-      // Faixa congelada entre o Sobre sair pelo topo e a Pós encostar no topo.
-      const frozenSpan = Math.max(0, end - aboutEnd);
 
-      geometry = {
-        start,
-        end,
-        travel,
-        vw,
-        vh,
-        // Cobertura total quando o Sobre termina de sair pelo topo (aboutEnd).
-        coverP: clamp(growSpan / travel, 0.3, 0.8),
-        // A faixa congelada vira o tempo da dissolução, sem começar antes da
-        // cobertura total.
-        fadeDistance: Math.min(
-          frozenSpan,
-          clamp(frozenSpan * FADE_SHARE, FADE_MIN, FADE_MAX),
-        ),
-      };
+      geometry = { start, end, travel, vw, vh };
       resizeCanvas(vw, vh);
 
-      target = clamp((scroll - start) / travel, 0, 1);
+      target =
+        scroll >= end - 1 ? 1 : clamp((scroll - start) / travel, 0, 1);
+      if (scroll <= start) target = 0;
 
       if (!ready) {
         ready = true;
         current = target;
-        render(current);
+        render(
+          target,
+          target > 0 && target < 1 ? enterOpacity(target) : 0,
+        );
         return;
       }
 
-      // Um salto de navegação que pula a janela inteira não deve disparar a
-      // estrela: só anima se ela já estava em cena ou se o scroll entrou nela.
+      // Um salto de navegação que pula a janela inteira não dispara a estrela.
       if (!live && (target === 0 || target === 1)) {
         current = target;
-        render(current);
-        return;
-      }
-
-      if (target === current) {
-        render(current);
+        dismissStart = null;
+        render(target, 0);
         return;
       }
 
