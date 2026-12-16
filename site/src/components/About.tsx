@@ -1,6 +1,4 @@
 import { bio, facts, site } from "../content";
-import BlurText from "./BlurText/BlurText";
-import { MotionSlot } from "./MotionSlot";
 import { PortraitStack } from "./PortraitStack";
 
 export function About() {
@@ -54,26 +52,6 @@ export function About() {
           </dl>
         </div>
       </div>
-
-      <MotionSlot
-        id="about-pull"
-        label="Quebra de padrão: linha editorial em tamanho grande"
-        className="about-break"
-      >
-        <BlurText
-          text="Guardar o que passa."
-          className="pull-line"
-          animateBy="words"
-          effect="focus"
-          trigger="view"
-          threshold={0.35}
-          rootMargin="0px 0px -12% 0px"
-          delay={110}
-          stepDuration={0.62}
-          blur={9}
-          staggerFrom="center"
-        />
-      </MotionSlot>
     </section>
   );
 }

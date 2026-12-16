@@ -2256,25 +2256,6 @@ img {
   color: var(--ink);
 }
 
-.about-break {
-  margin-top: clamp(64px, 9vw, 130px);
-}
-
-.pull-line {
-  margin: 0;
-  justify-content: center;
-  align-items: baseline;
-  font-family: var(--font-serif);
-  font-size: clamp(3.2rem, 9vw, 8rem);
-  font-style: italic;
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: 0.005em;
-  text-transform: none;
-  text-align: center;
-  color: var(--wine);
-}
-
 /* --------------------------------------------------------------------------
    Transição de estrela (Sobre → Pós-produção) — troca de slide congelada:
    o wrapper é só a faixa de rolagem; a estrela vive numa camada fixa.
@@ -2848,11 +2829,6 @@ html[data-slots="1"] .motion-slot-tag {
 
   .post-title {
     font-size: min(2.7rem, 10.8vw);
-  }
-
-  .pull-line {
-    font-size: min(3.7rem, 12.6vw);
-    line-height: 1.04;
   }
 
   .wa-title {

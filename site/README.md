@@ -159,7 +159,6 @@ Elementos marcados com `<MotionSlot>` são áreas reservadas para animação ou 
 - `hero-passes` — os três passes encaixando no registro.
 - `post-tool` — o iPhone 12 branco em 3D, flutuando na diagonal.
 - `process-diagram` — o diagrama "uma diária → três saídas", inclinado.
-- `about-pull` — a linha editorial em tamanho grande (BlurText).
 - `contact-panel` — o bloco de contato.
 
 Abra `http://localhost:5173/?slots=1` para ver todos os slots com contorno e etiqueta. O movimento de encaixe já está implementado e respeita `prefers-reduced-motion`.
@@ -181,8 +180,8 @@ Abra `http://localhost:5173/?slots=1` para ver todos os slots com contorno e eti
 O sistema gráfico ganhou uma camada mais macia e, em 13/12/2026, um acento
 editorial aprovado na prova `design/tipografia-canvas.html`:
 
-- **Instrument Serif** na oferta, nos títulos de seção e na linha “Guardar o
-  que passa.”; o itálico é usado só na linha editorial.
+- **Instrument Serif** na oferta e nos títulos de seção; o itálico aparece na
+  oferta.
 - Anton permanece no wordmark, nos números de processo, nos nomes das tiragens
   e no cartão de contato — a serifa entra como voz, não como nova identidade.
 - Familjen Grotesk e Spline Sans Mono continuam no corpo e nos dados.
@@ -195,14 +194,13 @@ A camada macia veio antes da troca tipográfica:
 - cartão de contato com canto assimétrico e seta em círculo;
 - dock mobile em cápsula de papel, centralizado, com largura máxima de 560px.
 
-O hero e a linha “Guardar o que passa.” usam **BlurText** (React Bits, via
-`motion`) para uma revelação de foco suave. O componente e o CSS global
-respeitam `prefers-reduced-motion`. O custo é conhecido: `motion` adiciona
-~44 kB gzip ao bundle principal; a Instrument Serif acrescenta dois arquivos
-woff2 de ~21 kB cada (normal e itálico).
+O hero usa **BlurText** (React Bits, via `motion`) para uma revelação de foco
+suave. O componente e o CSS global respeitam `prefers-reduced-motion`. O custo
+é conhecido: `motion` adiciona ~44 kB gzip ao bundle principal; a Instrument
+Serif acrescenta dois arquivos woff2 de ~21 kB cada (normal e itálico).
 
 ## Direção
 
-- **Tipografia:** Anton (wordmark e números), Instrument Serif (oferta, títulos e linha editorial), Familjen Grotesk (texto), Spline Sans Mono (dados de registro).
+- **Tipografia:** Anton (wordmark e números), Instrument Serif (oferta e títulos), Familjen Grotesk (texto), Spline Sans Mono (dados de registro).
 - **Cor:** tokens de `../design-tokens/tokens.css`, forçados no tema claro (`data-theme="light"`).
 - **Imagens:** SVG com textura de grão e sobreposição `multiply`; sem fotos de banco.
