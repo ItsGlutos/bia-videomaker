@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "../lib/hooks";
 
 /* Estrela de 5 pontas com as pontas levemente arredondadas por curvas
@@ -12,36 +12,29 @@ const STAR_PATH =
 const APOTHEM_RATIO = 0.185;
 const COVER_MARGIN = 1.06;
 
-/* Px de rolagem em que a estrela entra; antes disso ela ainda está invisível. */
-const ENTER_DISTANCE = 110;
-
-/* A dissolução é por tempo, não por rolagem: a estrela segura a cobertura por
-   um instante e some devagar, com a Pós já parada no topo. */
-const FADE_HOLD_MS = 90;
+/* Tempos do morph, em ms: a estrela cresce, segura a tela coberta, a seção
+   troca por baixo do amarelo e então dissolve sobre a próxima página. */
+const GROW_MS = 620;
+const HOLD_MS = 140;
 const FADE_MS = 820;
-
-/* Se a rolagem passar além disso (fração da tela) depois da cobertura, a
-   dissolução é encerrada na hora para o amarelo não perseguir o conteúdo. */
-const FADE_MAX_SCROLL = 0.6;
-
-/* Constante de tempo (s) com que o desenho acompanha o scroll. O atraso curto
-   transforma saltos de roda/touch em uma taxa de quadros constante. */
-const FOLLOW_TAU = 0.065;
-
-/* Abaixo desta diferença de progresso o desenho encosta no alvo e o loop para. */
-const SNAP = 0.0004;
 
 /* Teto de pixels do canvas: mantém o traço nítido em telas retina sem estourar
    memória em monitores 4K/5K. Acima disso o DPR efetivo é reduzido. */
 const MAX_CANVAS_PIXELS = 8_000_000;
 
-interface Geometry {
-  start: number;
-  end: number;
-  travel: number;
-  vw: number;
-  vh: number;
-}
+/* Janela em que um clique em link âncora não deve travar a rolagem no fim do
+   Sobre (a navegação precisa passar direto para a seção escolhida). */
+const ANCHOR_SKIP_MS = 1800;
+
+const SCROLL_KEYS = new Set([
+  "ArrowDown",
+  "ArrowUp",
+  "PageDown",
+  "PageUp",
+  "Home",
+  "End",
+  " ",
+]);
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -50,24 +43,42 @@ const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 
 const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
+/* scroll-behavior: smooth no html faria o salto por baixo do amarelo animar;
+   este helper força o posicionamento instantâneo. */
+const jumpTo = (y: number) => {
+  const root = document.documentElement;
+  const previous = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, y);
+  root.style.scrollBehavior = previous;
+};
+
+type Phase = "idle" | "prompt" | "morph";
+
 /**
- * Transição Sobre → Pós-produção no estilo da troca de slide com estrela do
- * PowerPoint. Não existe faixa reservada entre as seções: a janela é o último
- * viewport do Sobre (do fim do Sobre encostar na borda de baixo até ele sair
- * pelo topo), exatamente a rolagem natural entre uma seção e outra.
+ * Transição Sobre → Pós-produção em estilo de morph, sem rolagem:
+ * ao chegar ao fim do Sobre a rolagem é travada e um botão "Continuar"
+ * aparece. O clique dispara a estrela: ela cresce do centro até cobrir a tela
+ * enquanto o Sobre permanece parado, a página salta para a Pós-produção por
+ * baixo do amarelo, e a estrela se dissolve revelando a nova seção já no
+ * lugar. Só então a rolagem é liberada — a troca não tem sensação de descida.
  *
- * Durante essa tela a estrela amarela cresce do centro até cobrir tudo,
- * enquanto a Pós-produção fica fora de cena. Ao cobrir, a Pós já está no topo
- * e a estrela se dissolve por tempo (não por rolagem), revelando a seção
- * parada no lugar. Rolar de volta desfaz tudo de forma simétrica.
- *
- * O desenho é vetorial em um canvas do tamanho do viewport, com suavização
- * exponencial do progresso para o traço acompanhar o scroll sem degraus.
+ * A estrela é vetorial, desenhada em um canvas do tamanho do viewport na
+ * resolução da tela, com DPR limitado e teto de pixels.
  */
 export function StarTransition() {
   const reduced = usePrefersReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [phase, setPhaseState] = useState<Phase>("idle");
+  const phaseRef = useRef<Phase>("idle");
+  const startRef = useRef<() => void>(() => {});
+
+  const setPhase = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhaseState(next);
+  }, []);
 
   useEffect(() => {
     if (reduced) return;
@@ -80,21 +91,34 @@ export function StarTransition() {
     const fill = getComputedStyle(canvas).color;
 
     let frame = 0;
-    let lastTime = 0;
-    let target = 0;
-    let current = 0;
-    let dismissStart: number | null = null;
-    let live = false;
-    let pending = false;
-    let ready = false;
     let pixelRatio = 1;
+    let live = false;
+    let locked = false;
+    let lockedY = 0;
+    let prevScroll = window.scrollY;
+    let skipUntil = 0;
+    let animating = false;
 
-    let geometry: Geometry = {
-      start: 0,
-      end: 1,
-      travel: 1,
-      vw: 0,
-      vh: 0,
+    const measure = () => {
+      const about = wrap.previousElementSibling;
+      const post = wrap.nextElementSibling;
+      if (!about || !post) return null;
+      const scroll = window.scrollY;
+      const vh = window.innerHeight;
+      const aboutEnd = about.getBoundingClientRect().bottom + scroll;
+      const postTop = post.getBoundingClientRect().top + scroll;
+      const padTop =
+        parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0;
+      return {
+        vw: window.innerWidth,
+        vh,
+        // Onde o Sobre termina de ser lido: a última tela preenche o viewport.
+        lockY: aboutEnd - vh,
+        // Onde a Pós fica posicionada como um link âncora a deixaria.
+        endY: Math.max(aboutEnd, postTop) - padTop,
+      };
     };
 
     const setLive = (next: boolean) => {
@@ -104,14 +128,6 @@ export function StarTransition() {
       // O grão fixo fica invisível sob a estrela e, se continuar compondo,
       // derruba a taxa de quadros do canvas em telas de 60/120 Hz.
       document.documentElement.classList.toggle("star-live", next);
-    };
-
-    // Enquanto a estrela cresce, a Pós não pode aparecer no rodapé: ela só
-    // entra em cena quando o amarelo já cobre a tela inteira.
-    const setPending = (next: boolean) => {
-      if (pending === next) return;
-      pending = next;
-      document.documentElement.classList.toggle("star-pending", next);
     };
 
     const resizeCanvas = (vw: number, vh: number) => {
@@ -127,24 +143,18 @@ export function StarTransition() {
       }
     };
 
-    const enterOpacity = (p: number) =>
-      easeInOutSine(clamp((p * geometry.travel) / ENTER_DISTANCE, 0, 1));
-
-    const render = (p: number, opacity: number) => {
-      const { vw, vh } = geometry;
-
+    const draw = (p: number, opacity: number, vw: number, vh: number) => {
       const base = Math.max(vw, vh) * 0.42;
       const small = base * 0.14;
       const big = ((Math.hypot(vw, vh) / 2) / APOTHEM_RATIO) * COVER_MARGIN;
 
       const grow = easeInOutSine(clamp(p, 0, 1));
       const size = lerp(small, big, grow);
-      const rotation = lerp(-18, 54, clamp(p / 1.1, 0, 1));
+      const rotation = lerp(-18, 54, grow);
 
       const on = opacity > 0.001;
       canvas.style.opacity = opacity.toFixed(3);
       setLive(on);
-      setPending(on && p < 0.9995);
 
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
@@ -160,130 +170,174 @@ export function StarTransition() {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
 
-    const step = (now: number) => {
-      frame = 0;
-      const dt =
-        lastTime === 0 ? 1 / 60 : Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-
-      const remaining = target - current;
-      let settling = Math.abs(remaining) > SNAP;
-      if (settling) {
-        current += remaining * (1 - Math.exp(-dt / FOLLOW_TAU));
-      } else {
-        current = target;
-      }
-
-      const scroll = window.scrollY;
-      // O scroll pode parar 1px antes do fim por arredondamento de fração.
-      const reachedEnd = scroll >= geometry.end - 1;
-      let opacity: number;
-      let keepGoing = settling;
-
-      if (reachedEnd) {
-        // A rolagem chegou ao fim da janela: a estrela precisa estar cobrindo
-        // tudo antes de o relógio da dissolução começar.
-        if (Math.abs(1 - current) > 0.0008) {
-          opacity = 1;
-          keepGoing = true;
-        } else {
-          current = 1;
-          if (dismissStart === null) dismissStart = now;
-          const elapsed = now - dismissStart;
-          if (scroll > geometry.end + geometry.vh * FADE_MAX_SCROLL) {
-            opacity = 0;
-            dismissStart = null;
-            keepGoing = false;
-          } else {
-            const t = clamp((elapsed - FADE_HOLD_MS) / FADE_MS, 0, 1);
-            opacity = 1 - easeInOutSine(t);
-            keepGoing = t < 1;
-          }
-        }
-      } else {
-        dismissStart = null;
-        opacity = enterOpacity(current);
-      }
-
-      render(current, opacity);
-      if (keepGoing) frame = requestAnimationFrame(step);
+    const unlock = () => {
+      if (!locked) return;
+      locked = false;
+      document.documentElement.classList.remove("star-lock");
+      prevScroll = window.scrollY;
     };
 
-    const wake = () => {
-      if (frame) return;
-      lastTime = 0;
-      frame = requestAnimationFrame(step);
+    const lock = (y: number) => {
+      locked = true;
+      lockedY = y;
+      document.documentElement.classList.add("star-lock");
+      jumpTo(y);
+      prevScroll = y;
+      setPhase("prompt");
     };
 
-    const sync = () => {
-      const about = wrap.previousElementSibling;
-      const post = wrap.nextElementSibling;
-      if (!about || !post) return;
-
-      const scroll = window.scrollY;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const aboutEnd = about.getBoundingClientRect().bottom + scroll;
-      const postTop = post.getBoundingClientRect().top + scroll;
-
-      // A janela é o último viewport do Sobre, sem faixa extra entre seções.
-      // O fim usa o mesmo offset do scroll-padding dos links de navegação:
-      // clicar em "Pós-produção" cai exatamente no fim da janela.
-      const padTop =
-        parseFloat(
-          getComputedStyle(document.documentElement).scrollPaddingTop,
-        ) || 0;
-      const end = Math.max(aboutEnd, postTop) - padTop;
-      const start = aboutEnd - vh;
-      const travel = Math.max(1, end - start);
-
-      geometry = { start, end, travel, vw, vh };
+    const runMorph = () => {
+      if (phaseRef.current !== "prompt" || animating) return;
+      const geo = measure();
+      if (!geo) return;
+      const { vw, vh } = geo;
+      animating = true;
+      setPhase("morph");
       resizeCanvas(vw, vh);
 
-      target =
-        scroll >= end - 1 ? 1 : clamp((scroll - start) / travel, 0, 1);
-      if (scroll <= start) target = 0;
+      const t0 = performance.now();
+      const switchAt = GROW_MS + HOLD_MS;
+      const total = switchAt + FADE_MS;
+      const enterMs = Math.min(160, GROW_MS);
+      let switched = false;
 
-      if (!ready) {
-        ready = true;
-        current = target;
-        render(
-          target,
-          target > 0 && target < 1 ? enterOpacity(target) : 0,
-        );
-        return;
-      }
+      const tick = (now: number) => {
+        frame = 0;
+        const elapsed = now - t0;
+        let p = 1;
+        let opacity = 1;
 
-      // Um salto de navegação que pula a janela inteira não dispara a estrela.
-      if (!live && (target === 0 || target === 1)) {
-        current = target;
-        dismissStart = null;
-        render(target, 0);
-        return;
-      }
+        if (elapsed < GROW_MS) {
+          p = elapsed / GROW_MS;
+          opacity = easeInOutSine(clamp(elapsed / enterMs, 0, 1));
+        } else if (elapsed < switchAt) {
+          p = 1;
+          opacity = 1;
+        } else {
+          if (!switched) {
+            switched = true;
+            // Troca o slide por baixo do amarelo opaco, sem rolagem visível.
+            lockedY = geo.endY;
+            jumpTo(geo.endY);
+            prevScroll = geo.endY;
+          }
+          const t = clamp((elapsed - switchAt) / FADE_MS, 0, 1);
+          opacity = 1 - easeInOutSine(t);
+        }
 
-      wake();
+        draw(p, opacity, vw, vh);
+
+        if (elapsed < total) {
+          frame = requestAnimationFrame(tick);
+        } else {
+          draw(1, 0, vw, vh);
+          animating = false;
+          unlock();
+          setPhase("idle");
+        }
+      };
+
+      frame = requestAnimationFrame(tick);
     };
 
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
+    startRef.current = runMorph;
 
-    const observer =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(sync) : null;
-    observer?.observe(wrap);
-    if (wrap.previousElementSibling) {
-      observer?.observe(wrap.previousElementSibling);
-    }
+    const onScroll = () => {
+      if (animating) return;
+      if (locked) {
+        if (Math.abs(window.scrollY - lockedY) > 0.5) jumpTo(lockedY);
+        return;
+      }
+      if (phaseRef.current !== "idle") {
+        prevScroll = window.scrollY;
+        return;
+      }
+      const scroll = window.scrollY;
+      if (performance.now() > skipUntil) {
+        const geo = measure();
+        if (geo && geo.lockY > 0) {
+          const target = geo.lockY;
+          const crossed =
+            scroll >= target - 1 && prevScroll < target - 1;
+          // Saltos grandes (End, âncora) passam direto, sem travar no meio.
+          if (crossed && scroll <= target + 80) {
+            lock(target);
+            return;
+          }
+        }
+      }
+      prevScroll = scroll;
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (locked) event.preventDefault();
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (locked) event.preventDefault();
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!locked) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        (event.key === " " || event.key === "Enter") &&
+        target?.closest("button, a")
+      ) {
+        return;
+      }
+      if (SCROLL_KEYS.has(event.key)) event.preventDefault();
+    };
+
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const link = target?.closest?.('a[href^="#"]');
+      if (!link) return;
+      if (animating) {
+        event.preventDefault();
+        return;
+      }
+      skipUntil = performance.now() + ANCHOR_SKIP_MS;
+      if (locked) {
+        unlock();
+        setPhase("idle");
+      }
+    };
+
+    const onResize = () => {
+      if (!locked) return;
+      const geo = measure();
+      if (geo) {
+        lockedY = clamp(lockedY, 0, document.documentElement.scrollHeight - geo.vh);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("click", onClick, true);
 
     return () => {
-      window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
-      observer?.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchmove", onTouchMove);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("click", onClick, true);
       if (frame) cancelAnimationFrame(frame);
-      document.documentElement.classList.remove("star-live", "star-pending");
+      startRef.current = () => {};
+      document.documentElement.classList.remove("star-live", "star-lock");
     };
-  }, [reduced]);
+  }, [reduced, setPhase]);
+
+  // Ao aparecer o botão, leva o foco para ele: teclado continua com Enter.
+  useEffect(() => {
+    if (phase === "prompt") {
+      buttonRef.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
 
   if (reduced) {
     return (
@@ -296,10 +350,25 @@ export function StarTransition() {
   }
 
   return (
-    <div ref={wrapRef} className="star-transition" aria-hidden="true">
-      <div className="star-overlay">
-        <canvas ref={canvasRef} className="star-canvas" />
+    <>
+      <div ref={wrapRef} className="star-transition" aria-hidden="true">
+        <div className="star-overlay">
+          <canvas ref={canvasRef} className="star-canvas" />
+        </div>
       </div>
-    </div>
+      {phase === "prompt" && (
+        <button
+          ref={buttonRef}
+          type="button"
+          className="star-continue"
+          onClick={() => startRef.current()}
+        >
+          Continuar
+          <span className="star-continue-arrow" aria-hidden="true">
+            →
+          </span>
+        </button>
+      )}
+    </>
   );
 }
